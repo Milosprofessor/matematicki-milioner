@@ -1,0 +1,11 @@
+{
+  "name": "Matematički milioner",
+  "short_name": "Mat. milioner",
+  "description": "Interaktivni kviz iz matematike za učenike od 5. do 8. razreda osnovne škole.",
+  "lang": "sr-Latn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04091a",
+  "theme_color": "#04091a"
+}
