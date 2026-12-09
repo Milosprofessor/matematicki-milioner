@@ -221,15 +221,15 @@
   <div class="relative z-10 min-h-screen flex flex-col">
     <!-- Top Header Bar -->
     <header class="w-full border-b border-blue-500/25 bg-slate-950/60 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        <button id="btn-home" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 rounded-full emblem-ring flex-shrink-0">
-            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-amber-400 text-lg">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+        <button id="btn-home" type="button" class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full emblem-ring flex-shrink-0">
+            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-amber-400 text-base sm:text-lg">
               π
             </div>
           </div>
-          <div>
-            <div class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-base font-extrabold tracking-wide uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300 truncate">
               Matematički milioner
             </div>
             <div id="header-subtitle" class="text-xs text-sky-300/80 hidden sm:block">
@@ -238,20 +238,20 @@
           </div>
         </button>
 
-        <div class="flex items-center gap-2">
-          <a href="https://milosprofessor.github.io/" title="Nazad na Obrazovne platforme" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-950/80 border border-blue-400/30 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <a id="link-portal" href="https://milosprofessor.github.io/" title="Nazad na Obrazovne platforme" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-950/80 border border-blue-400/30 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition whitespace-nowrap">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline">Sve platforme</span>
           </a>
-          <button id="btn-scratchpad" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-950/80 border border-sky-400/40 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition">
+          <button id="btn-scratchpad" type="button" title="Pomoćni papir" class="hidden items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold bg-blue-950/80 border border-sky-400/40 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition whitespace-nowrap">
             <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Pomoćni papir</span>
           </button>
-          <button id="btn-ladder-mobile" type="button" class="hidden lg:hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-400/50 text-amber-300 hover:bg-amber-500/25 transition">
-            <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          <button id="btn-ladder-mobile" type="button" class="hidden lg:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-400/50 text-amber-300 hover:bg-amber-500/25 transition whitespace-nowrap">
+            <i data-lucide="trophy" class="w-3.5 h-3.5 flex-shrink-0"></i>
             <span id="mobile-prize-badge">1.000 Mat. din.</span>
           </button>
-          <button id="btn-mute" type="button" title="Uključi / isključi zvuk (M)" class="p-2 rounded-full bg-blue-950/80 border border-blue-400/30 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition">
+          <button id="btn-mute" type="button" title="Uključi / isključi zvuk (M)" class="p-2 rounded-full bg-blue-950/80 border border-blue-400/30 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition flex-shrink-0">
             <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
           </button>
         </div>
@@ -3036,6 +3036,12 @@
       document.getElementById('btn-scratchpad').classList.toggle('flex', showGameControls);
       document.getElementById('btn-ladder-mobile').classList.toggle('hidden', !showGameControls);
       document.getElementById('btn-ladder-mobile').classList.toggle('flex', showGameControls);
+      const portalLink = document.getElementById('link-portal');
+      if (portalLink) {
+        portalLink.classList.toggle('hidden', showGameControls);
+        portalLink.classList.toggle('sm:inline-flex', showGameControls);
+        portalLink.classList.toggle('inline-flex', !showGameControls);
+      }
     }
 
     function renderLadder(containerEl) {
