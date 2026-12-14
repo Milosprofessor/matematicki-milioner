@@ -1,7 +1,7 @@
 /* ============================================================
    Matematički milioner — Glavni engine igre
    Režimi: Klasični Milioner & Trening režim (svih 15 bez ispadanja)
-   Teme: Tamna (Studio) & Svetla (Učionica) + Režim za tablu/projektor
+   Teme: Tamna (Studio) & Svetla (Učionica)
    ============================================================ */
 (function () {
   const PRIZES = [
@@ -297,7 +297,7 @@
     return times[idx] || 90;
   }
 
-  /* ---------- Theme & Projector Mode ---------- */
+  /* ---------- Theme ---------- */
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -313,16 +313,6 @@
     }
   }
 
-  function applyProjector(enabled) {
-    document.documentElement.setAttribute('data-projector', enabled ? 'true' : 'false');
-    try { localStorage.setItem('matematicki_milioner_projector', enabled ? '1' : '0'); } catch (e) {}
-    const btn = document.getElementById('btn-projector');
-    if (btn) {
-      btn.classList.toggle('is-active', enabled);
-      btn.setAttribute('aria-pressed', String(enabled));
-    }
-  }
-
   /* ---------- UI Rendering ---------- */
   function switchScreen(name) {
     state.screen = name;
@@ -334,7 +324,6 @@
     document.getElementById('btn-scratchpad').classList.toggle('hidden', !inGame);
     document.getElementById('btn-ladder-mobile').classList.toggle('hidden', !inGame);
     document.getElementById('link-portal').classList.toggle('hide-mobile-game', inGame);
-    document.getElementById('btn-projector').classList.toggle('hide-mobile-game', inGame);
   }
 
   function renderLadder(containerEl) {
@@ -955,18 +944,12 @@
   function init() {
     window.UIIcons.hydrateIcons();
 
-    // Theme & Projector init
+    // Theme init
     let savedTheme = 'dark';
     try {
       savedTheme = localStorage.getItem('matematicki_milioner_theme') || 'dark';
     } catch (e) {}
     applyTheme(savedTheme);
-
-    let savedProj = false;
-    try {
-      savedProj = localStorage.getItem('matematicki_milioner_projector') === '1';
-    } catch (e) {}
-    applyProjector(savedProj);
 
     loadBestScores();
     loadSeenIds();
@@ -981,14 +964,6 @@
     document.getElementById('btn-theme').addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       applyTheme(next);
-    });
-
-    document.getElementById('btn-projector').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-projector') !== 'true';
-      applyProjector(next);
-      if (next && document.documentElement.getAttribute('data-theme') !== 'light') {
-        applyTheme('light');
-      }
     });
 
     const muteBtn = document.getElementById('btn-mute');

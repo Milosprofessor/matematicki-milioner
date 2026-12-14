@@ -62,10 +62,9 @@ check('index.html — 0 eksternih CDN-ova i potpuna ARIA pristupačnost', () => 
 });
 
 // 3. CSS Standards check
-check('style.css — Tamna/Svetla tema, Projektor, .math-fraction i A11y', () => {
+check('style.css — Tamna/Svetla tema, .math-fraction i A11y', () => {
   const css = read('assets/css/style.css');
   assert.ok(css.includes(':root[data-theme="light"]'), 'Nedostaje Svetla tema');
-  assert.ok(css.includes(':root[data-projector="true"]'), 'Nedostaje Režim za tablu/projektor');
   assert.ok(/\.math-fraction\s*\{[^}]*display:\s*inline-flex;[^}]*flex-direction:\s*column;[^}]*vertical-align:\s*middle;/s.test(css),
     '.math-fraction ne prati globalni standard (inline-flex + column + middle)');
   assert.ok(css.includes(':focus-visible'), 'Nedostaje :focus-visible');

@@ -1,6 +1,6 @@
 /* ============================================================
    Matematički milioner — Kompletan lokalni stil (0 eksternih CDN-ova)
-   Podržava: Tamnu studio temu, Svetlu učioničku temu, Režim za tablu
+   Podržava: Tamnu studio temu, Svetlu učioničku temu
    i matematičku tipografiju razlomaka (.math-fraction).
    ============================================================ */
 
@@ -131,11 +131,6 @@
   --svg-muted: #475569;
 
   --focus-ring: #1d4ed8;
-}
-
-/* Režim za tablu / projektor — veći font i čitljiviji raspored */
-:root[data-projector="true"] {
-  font-size: 18px;
 }
 
 *, *::before, *::after {

@@ -19,21 +19,18 @@
       try {
         var t = localStorage.getItem('matematicki_milioner_theme');
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-        if (localStorage.getItem('matematicki_milioner_projector') === '1') {
-          document.documentElement.setAttribute('data-projector', 'true');
-        }
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261214" />
-  <script src="./assets/js/icons.js?v=20261214" defer></script>
-  <script src="./assets/js/math-format.js?v=20261214" defer></script>
-  <script src="./assets/js/diagrams.js?v=20261214" defer></script>
-  <script src="./assets/js/questions-static.js?v=20261214" defer></script>
-  <script src="./assets/js/questions-dynamic.js?v=20261214" defer></script>
-  <script src="./assets/js/sound.js?v=20261214" defer></script>
-  <script src="./assets/js/scratchpad.js?v=20261214" defer></script>
-  <script src="./assets/js/game.js?v=20261214" defer></script>
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261214b" />
+  <script src="./assets/js/icons.js?v=20261214b" defer></script>
+  <script src="./assets/js/math-format.js?v=20261214b" defer></script>
+  <script src="./assets/js/diagrams.js?v=20261214b" defer></script>
+  <script src="./assets/js/questions-static.js?v=20261214b" defer></script>
+  <script src="./assets/js/questions-dynamic.js?v=20261214b" defer></script>
+  <script src="./assets/js/sound.js?v=20261214b" defer></script>
+  <script src="./assets/js/scratchpad.js?v=20261214b" defer></script>
+  <script src="./assets/js/game.js?v=20261214b" defer></script>
 </head>
 <body>
   <div class="studio-backdrop" aria-hidden="true"></div>
@@ -67,11 +64,6 @@
           <button id="btn-ladder-mobile" type="button" class="pill-btn pill-btn-gold hidden" aria-label="Prikaži novčanu lestvicu">
             <span data-icon="trophy" data-icon-class="ui-icon ui-icon-sm"></span>
             <span id="mobile-prize-badge">1.000 Mat. din.</span>
-          </button>
-
-          <button id="btn-projector" type="button" class="pill-btn" aria-pressed="false" aria-label="Režim za pametnu tablu i projektor" title="Režim za tablu / projektor (veći font i svetla tema)">
-            <span data-icon="monitor" data-icon-class="ui-icon ui-icon-sm"></span>
-            <span class="btn-label-desktop">Tabla</span>
           </button>
 
           <button id="btn-theme" type="button" class="pill-btn icon-btn" aria-pressed="false" aria-label="Promeni temu (tamna ili svetla)" title="Prebaci na svetlu učioničku temu">

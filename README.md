@@ -13,7 +13,7 @@
 - **5 razrednih profila:** Mešovito (`5–8. razred`) ili pojedinačno za `5.`, `6.`, `7.` i `8.` razred, sa odvojenim rekordima u `localStorage`.
 - **Bogata i automatski proverena baza:** `151` statički zadatak + `68` dinamičkih generatora (svih `15` nivoa za svaki razred).
 - **Matematička tipografija i SVG skice:** pravi složeni razlomci (`.math-fraction`) i tematski SVG geometrijski dijagrami za trouglove, krugove, uglove, trapeze i geometrijska tela.
-- **Tamna (Studio) i Svetla (Učionička) tema + Režim za tablu:** visok kontrast i uvećana tipografija za projektore i pametne table.
+- **Tamna (Studio) i Svetla (Učionička) tema:** visok kontrast prilagođen i radu u učionici i vežbanju kod kuće.
 - **Dvodelni Pomoćni papir:** tabla za crtanje prstom/mišem (`<canvas>`) sa bojama i gumicom + tekstualne beleške.
 - **100% bez spoljnih CDN-ova (Offline PWA):** ugrađen CSS, SVG ikone, Web Audio zvuci, konfete i Service Worker (`sw.js`) za pouzdan rad i bez interneta.
 

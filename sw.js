@@ -1,21 +1,21 @@
 /* ============================================================
    Service Worker za 100% offline rad u učionici i kod kuće
    ============================================================ */
-const CACHE_NAME = 'matematicki-milioner-v2-20261214';
+const CACHE_NAME = 'matematicki-milioner-v2-20261214b';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
-  './assets/css/style.css?v=20261214',
-  './assets/js/icons.js?v=20261214',
-  './assets/js/math-format.js?v=20261214',
-  './assets/js/diagrams.js?v=20261214',
-  './assets/js/questions-static.js?v=20261214',
-  './assets/js/questions-dynamic.js?v=20261214',
-  './assets/js/sound.js?v=20261214',
-  './assets/js/scratchpad.js?v=20261214',
-  './assets/js/game.js?v=20261214'
+  './assets/css/style.css?v=20261214b',
+  './assets/js/icons.js?v=20261214b',
+  './assets/js/math-format.js?v=20261214b',
+  './assets/js/diagrams.js?v=20261214b',
+  './assets/js/questions-static.js?v=20261214b',
+  './assets/js/questions-dynamic.js?v=20261214b',
+  './assets/js/sound.js?v=20261214b',
+  './assets/js/scratchpad.js?v=20261214b',
+  './assets/js/game.js?v=20261214b'
 ];
 
 self.addEventListener('install', (event) => {
