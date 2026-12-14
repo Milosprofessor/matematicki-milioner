@@ -1,3641 +1,452 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="sr-Latn" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Matematički milioner — besplatni interaktivni kviz iz matematike za učenike od 5. do 8. razreda osnovne škole. 15 pitanja, 3 pomoći, tajmer, pomoćni papir i postupak rešenja." />
+  <meta name="description" content="Matematički milioner — besplatni interaktivni kviz iz matematike za učenike od 5. do 8. razreda osnovne škole. 15 pitanja, 3 pomoći, Trening mod, SVG skice, tabla za crtanje i offline rad." />
   <meta name="theme-color" content="#04091a" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="sr_RS" />
   <meta property="og:title" content="Matematički milioner — Interaktivni kviz iz matematike (5–8. razred)" />
-  <meta property="og:description" content="Odgovori tačno na 15 matematičkih zadataka od 1.000 do 5.000.000 Matematičkih dinara uz 3 klasične pomoći i postupna objašnjenja." />
+  <meta property="og:description" content="Odgovori tačno na 15 matematičkih zadataka od 1.000 do 5.000.000 Matematičkih dinara ili vežbaj u Trening režimu uz postupna objašnjenja i geometrijske skice." />
   <meta property="og:url" content="https://milosprofessor.github.io/matematicki-milioner/" />
   <link rel="canonical" href="https://milosprofessor.github.io/matematicki-milioner/" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23081230' stroke='%23f59e0b' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Inter,sans-serif' font-weight='900' font-size='36' fill='%23fcd34d'%3E%CF%80%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>Matematički milioner — Interaktivni kviz</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --studio-bg: #04091a;
-      --studio-mid: #0a1638;
-      --studio-light: #132963;
-      --gold: #f59e0b;
-      --gold-bright: #fcd34d;
-      --cyan-glow: #38bdf8;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 18%, #142c6b 0%, #081230 48%, #030714 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      margin: 0;
-      overflow-x: hidden;
-    }
-
-    /* Studio spotlight rays */
-    .studio-backdrop {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
-        radial-gradient(ellipse 45% 35% at 15% 85%, rgba(99, 102, 241, 0.12), transparent 70%),
-        radial-gradient(ellipse 45% 35% at 85% 85%, rgba(245, 158, 11, 0.08), transparent 70%);
-    }
-
-    /* Classic Millionaire beveled lozenge */
-    .mil-box {
-      position: relative;
-      background: linear-gradient(180deg, rgba(16, 36, 92, 0.94) 0%, rgba(7, 17, 48, 0.97) 100%);
-      border: 2px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 24px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-    }
-
-    .mil-option {
-      position: relative;
-      background: linear-gradient(180deg, rgba(15, 34, 86, 0.92) 0%, rgba(8, 19, 52, 0.96) 100%);
-      border: 2px solid rgba(96, 165, 250, 0.55);
-      border-radius: 9999px;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
-      cursor: pointer;
-    }
-
-    .mil-option:hover:not(:disabled):not(.state-locked):not(.state-correct):not(.state-wrong):not(.state-eliminated) {
-      border-color: #fbbf24;
-      background: linear-gradient(180deg, rgba(30, 58, 138, 0.95) 0%, rgba(15, 32, 82, 0.98) 100%);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
-      transform: translateY(-1px);
-    }
-
-    .mil-option.state-selected {
-      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
-      border-color: #fef08a;
-      box-shadow: 0 0 26px rgba(245, 158, 11, 0.65);
-      color: #ffffff;
-    }
-
-    .mil-option.state-selected .opt-letter {
-      color: #ffffff;
-    }
-
-    .mil-option.state-locked {
-      background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
-      border-color: #fde047;
-      box-shadow: 0 0 28px rgba(234, 88, 12, 0.7);
-      animation: pulseLock 0.8s ease-in-out infinite alternate;
-    }
-
-    .mil-option.state-correct {
-      background: linear-gradient(180deg, #059669 0%, #047857 100%);
-      border-color: #6ee7b7;
-      box-shadow: 0 0 30px rgba(16, 185, 129, 0.75);
-      animation: flashWin 0.45s ease-in-out 2;
-    }
-
-    .mil-option.state-wrong {
-      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-      border-color: #fca5a5;
-      box-shadow: 0 0 26px rgba(239, 68, 68, 0.7);
-    }
-
-    .mil-option.state-eliminated {
-      opacity: 0.22;
-      pointer-events: none;
-      border-color: rgba(148, 163, 184, 0.25);
-    }
-
-    @keyframes pulseLock {
-      from { box-shadow: 0 0 16px rgba(245, 158, 11, 0.5); }
-      to { box-shadow: 0 0 32px rgba(251, 191, 36, 0.9); }
-    }
-
-    @keyframes flashWin {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.35); }
-    }
-
-    /* Lifeline buttons */
-    .lifeline-btn {
-      background: radial-gradient(circle at 50% 30%, #1e3a8a, #0a1638);
-      border: 2px solid #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
-      transition: all 0.2s ease;
-    }
-
-    .lifeline-btn:hover:not(:disabled) {
-      border-color: #fbbf24;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
-      transform: translateY(-2px);
-    }
-
-    .lifeline-btn:disabled {
-      opacity: 0.35;
-      border-color: #475569;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .lifeline-btn.used::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      background: linear-gradient(to top right, transparent 46%, #ef4444 47%, #ef4444 53%, transparent 54%),
-                  linear-gradient(to bottom right, transparent 46%, #ef4444 47%, #ef4444 53%, transparent 54%);
-      border-radius: 9999px;
-      pointer-events: none;
-    }
-
-    /* Ladder item */
-    .ladder-row {
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .ladder-row.active {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.85));
-      color: #030714;
-      font-weight: 800;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
-    }
-
-    .ladder-row.safe {
-      color: #ffffff;
-    }
-
-    .ladder-row.passed {
-      color: #6ee7b7;
-    }
-
-    /* Circular emblem glow */
-    .emblem-ring {
-      background: conic-gradient(from 0deg, #1d4ed8, #38bdf8, #f59e0b, #38bdf8, #1d4ed8);
-      padding: 3px;
-      border-radius: 9999px;
-      box-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
-    }
-
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(96, 165, 250, 0.4);
-      border-radius: 9999px;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid #fcd34d;
-      outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  </style>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('matematicki_milioner_theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        if (localStorage.getItem('matematicki_milioner_projector') === '1') {
+          document.documentElement.setAttribute('data-projector', 'true');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261214" />
+  <script src="./assets/js/icons.js?v=20261214" defer></script>
+  <script src="./assets/js/math-format.js?v=20261214" defer></script>
+  <script src="./assets/js/diagrams.js?v=20261214" defer></script>
+  <script src="./assets/js/questions-static.js?v=20261214" defer></script>
+  <script src="./assets/js/questions-dynamic.js?v=20261214" defer></script>
+  <script src="./assets/js/sound.js?v=20261214" defer></script>
+  <script src="./assets/js/scratchpad.js?v=20261214" defer></script>
+  <script src="./assets/js/game.js?v=20261214" defer></script>
 </head>
-<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
-  <div class="studio-backdrop"></div>
+<body>
+  <div class="studio-backdrop" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="hidden" aria-hidden="true"></canvas>
 
-  <div class="relative z-10 min-h-screen flex flex-col">
+  <div class="app-shell">
     <!-- Top Header Bar -->
-    <header class="w-full border-b border-blue-500/25 bg-slate-950/60 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-        <button id="btn-home" type="button" class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full emblem-ring flex-shrink-0">
-            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-amber-400 text-base sm:text-lg">
-              π
-            </div>
+    <header class="site-header">
+      <div class="header-inner">
+        <button id="btn-home" type="button" class="brand-btn" aria-label="Matematički milioner — početni ekran">
+          <div class="emblem-ring emblem-sm" aria-hidden="true">
+            <div class="emblem-core">π</div>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs sm:text-base font-extrabold tracking-wide uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300 truncate">
-              Matematički milioner
-            </div>
-            <div id="header-subtitle" class="text-xs text-sky-300/80 hidden sm:block">
-              Kviz iz matematike za osnovnu školu (5–8. razred)
-            </div>
+          <div class="brand-text">
+            <div class="brand-title">Matematički milioner</div>
+            <div id="header-subtitle" class="brand-subtitle">Kviz iz matematike za osnovnu školu (5–8. razred)</div>
           </div>
         </button>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <a id="link-portal" href="https://milosprofessor.github.io/" title="Nazad na Obrazovne platforme" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-950/80 border border-blue-400/30 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition whitespace-nowrap">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-            <span class="hidden md:inline">Sve platforme</span>
+        <div class="header-actions">
+          <a id="link-portal" href="https://milosprofessor.github.io/" class="pill-btn" aria-label="Nazad na Obrazovne platforme" title="Nazad na Obrazovne platforme">
+            <span data-icon="arrow-left" data-icon-class="ui-icon ui-icon-sm"></span>
+            <span class="btn-label-desktop">Sve platforme</span>
           </a>
-          <button id="btn-scratchpad" type="button" title="Pomoćni papir" class="hidden items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold bg-blue-950/80 border border-sky-400/40 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition whitespace-nowrap">
-            <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Pomoćni papir</span>
+
+          <button id="btn-scratchpad" type="button" class="pill-btn hidden" aria-label="Otvori pomoćni papir za crtanje i beleške" title="Pomoćni papir (crtanje i beleške)">
+            <span data-icon="pencil-line" data-icon-class="ui-icon ui-icon-sm"></span>
+            <span class="btn-label-sm">Pomoćni papir</span>
           </button>
-          <button id="btn-ladder-mobile" type="button" class="hidden lg:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-400/50 text-amber-300 hover:bg-amber-500/25 transition whitespace-nowrap">
-            <i data-lucide="trophy" class="w-3.5 h-3.5 flex-shrink-0"></i>
+
+          <button id="btn-ladder-mobile" type="button" class="pill-btn pill-btn-gold hidden" aria-label="Prikaži novčanu lestvicu">
+            <span data-icon="trophy" data-icon-class="ui-icon ui-icon-sm"></span>
             <span id="mobile-prize-badge">1.000 Mat. din.</span>
           </button>
-          <button id="btn-mute" type="button" title="Uključi / isključi zvuk (M)" class="p-2 rounded-full bg-blue-950/80 border border-blue-400/30 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition flex-shrink-0">
-            <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+
+          <button id="btn-projector" type="button" class="pill-btn" aria-pressed="false" aria-label="Režim za pametnu tablu i projektor" title="Režim za tablu / projektor (veći font i svetla tema)">
+            <span data-icon="monitor" data-icon-class="ui-icon ui-icon-sm"></span>
+            <span class="btn-label-desktop">Tabla</span>
+          </button>
+
+          <button id="btn-theme" type="button" class="pill-btn icon-btn" aria-pressed="false" aria-label="Promeni temu (tamna ili svetla)" title="Prebaci na svetlu učioničku temu">
+            <span data-icon="sun" data-icon-class="ui-icon"></span>
+          </button>
+
+          <button id="btn-mute" type="button" class="pill-btn icon-btn" aria-pressed="false" aria-label="Isključi zvuk" title="Uključi / isključi zvuk (M)">
+            <span data-icon="volume-2" data-icon-class="ui-icon"></span>
           </button>
         </div>
       </div>
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-1 flex flex-col justify-center max-w-7xl w-full mx-auto px-4 py-5">
+    <main class="main-wrap">
 
       <!-- SCREEN 1: START / LOBBY -->
-      <section id="screen-start" class="max-w-3xl mx-auto w-full text-center space-y-6 py-4">
-        <div class="inline-flex flex-col items-center">
-          <div class="w-24 h-24 sm:w-28 sm:h-28 emblem-ring mb-4">
-            <div class="w-full h-full rounded-full bg-gradient-to-b from-blue-950 to-slate-950 flex flex-col items-center justify-center border border-sky-400/30">
-              <span class="text-3xl sm:text-4xl font-black text-amber-400 leading-none">∑ π</span>
-              <span class="text-[10px] tracking-[0.22em] uppercase text-sky-300 font-bold mt-1">Milioner</span>
+      <section id="screen-start" class="screen-start" aria-labelledby="lobby-title">
+        <div class="hero-top">
+          <div class="emblem-ring emblem-lg" aria-hidden="true">
+            <div class="emblem-core">
+              <span class="emblem-lg-sym">∑ π</span>
+              <span class="emblem-lg-sub">Milioner</span>
             </div>
           </div>
-          <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
-            Želite li da postanete <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500">matematički milioner</span>?
+          <h1 id="lobby-title" class="hero-title">
+            Želite li da postanete <span class="hero-accent">matematički milioner</span>?
           </h1>
-          <p class="mt-3 text-slate-300 text-sm sm:text-base max-w-xl">
-            Odgovori tačno na 15 matematičkih zadataka od 1.000 do 5.000.000 Matematičkih dinara. Koristi 3 klasične pomoći i proveravaj postupak posle svakog pitanja.
+          <p class="hero-lead">
+            Odgovori tačno na 15 matematičkih zadataka od 1.000 do 5.000.000 Matematičkih dinara ili vežbaj svih 15 zadataka bez ispadanja u Trening režimu.
           </p>
         </div>
 
-        <!-- Grade & Mode Selector -->
-        <div class="mil-box p-5 sm:p-6 text-left space-y-5">
+        <div class="mil-box lobby-panel">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-3 flex items-center gap-2">
-              <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-400"></i>
-              Izaberi razred i oblast zadataka
+            <div class="section-heading">
+              <span data-icon="graduation-cap" data-icon-class="ui-icon"></span>
+              <span>Izaberi razred i oblast zadataka</span>
             </div>
-            <div id="grade-selector" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-              <button type="button" data-grade="mixed" class="grade-card px-3 py-3 rounded-xl border-2 text-left transition border-amber-400 bg-amber-500/15">
-                <div class="text-sm font-extrabold text-amber-300">5–8. razred</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Mešovito (od lakših ka težim)</div>
+            <div id="grade-selector" class="grade-grid" role="group" aria-label="Izbor razreda">
+              <button type="button" data-grade="mixed" class="grade-card is-selected" aria-pressed="true">
+                <div class="grade-title">5–8. razred</div>
+                <div class="grade-desc">Mešovito (od lakših ka težim)</div>
+                <div class="grade-best">Bez rekorda</div>
               </button>
-              <button type="button" data-grade="5" class="grade-card px-3 py-3 rounded-xl border-2 text-left transition border-blue-500/35 bg-blue-950/60 hover:border-sky-400">
-                <div class="text-sm font-extrabold text-white">5. razred</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Skupovi, razlomci, uglovi, prosek</div>
+              <button type="button" data-grade="5" class="grade-card" aria-pressed="false">
+                <div class="grade-title">5. razred</div>
+                <div class="grade-desc">Skupovi, razlomci, uglovi, prosek</div>
+                <div class="grade-best">Bez rekorda</div>
               </button>
-              <button type="button" data-grade="6" class="grade-card px-3 py-3 rounded-xl border-2 text-left transition border-blue-500/35 bg-blue-950/60 hover:border-sky-400">
-                <div class="text-sm font-extrabold text-white">6. razred</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Celi i racionalni brojevi, trougao</div>
+              <button type="button" data-grade="6" class="grade-card" aria-pressed="false">
+                <div class="grade-title">6. razred</div>
+                <div class="grade-desc">Celi i racionalni brojevi, trougao</div>
+                <div class="grade-best">Bez rekorda</div>
               </button>
-              <button type="button" data-grade="7" class="grade-card px-3 py-3 rounded-xl border-2 text-left transition border-blue-500/35 bg-blue-950/60 hover:border-sky-400">
-                <div class="text-sm font-extrabold text-white">7. razred</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Pitagora, stepeni, krug, statistika</div>
+              <button type="button" data-grade="7" class="grade-card" aria-pressed="false">
+                <div class="grade-title">7. razred</div>
+                <div class="grade-desc">Pitagora, stepeni, krug, statistika</div>
+                <div class="grade-best">Bez rekorda</div>
               </button>
-              <button type="button" data-grade="8" class="grade-card px-3 py-3 rounded-xl border-2 text-left transition border-blue-500/35 bg-blue-950/60 hover:border-sky-400">
-                <div class="text-sm font-extrabold text-white">8. razred</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Funkcije, nejednačine, tela, verovatnoća</div>
+              <button type="button" data-grade="8" class="grade-card" aria-pressed="false">
+                <div class="grade-title">8. razred</div>
+                <div class="grade-desc">Funkcije, nejednačine, tela, verovatnoća</div>
+                <div class="grade-best">Bez rekorda</div>
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-blue-500/20">
-            <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/60 border border-blue-500/25 cursor-pointer">
-              <div>
-                <div class="text-sm font-semibold text-white">Tajmer po pitanju</div>
-                <div class="text-xs text-slate-400">30s – 150s (raste sa težinom)</div>
-              </div>
-              <input id="toggle-timer" type="checkbox" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+          <div class="mode-grid" role="group" aria-label="Izbor režima igre">
+            <button type="button" data-game-mode="classic" class="mode-btn is-selected" aria-pressed="true">
+              <span class="mode-icon-wrap" data-icon="trophy" data-icon-class="ui-icon"></span>
+              <span>
+                <span class="mode-title" style="display:block">Klasični Milioner</span>
+                <span class="mode-desc" style="display:block">Novčana lestvica do 5.000.000, zagarantovane sume i 3 pomoći.</span>
+              </span>
+            </button>
+            <button type="button" data-game-mode="training" class="mode-btn" aria-pressed="false">
+              <span class="mode-icon-wrap" data-icon="book-open" data-icon-class="ui-icon"></span>
+              <span>
+                <span class="mode-title" style="display:block">Trening režim (bez ispadanja)</span>
+                <span class="mode-desc" style="display:block">Reši svih 15 zadataka uz analizu po oblastima — idealno za kontrolni.</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="toggles-grid">
+            <label class="toggle-card">
+              <span>
+                <span class="toggle-title" style="display:block">Tajmer po pitanju</span>
+                <span class="toggle-sub" style="display:block">30s – 150s (pauzira se u prozorima pomoći)</span>
+              </span>
+              <input id="toggle-timer" type="checkbox" checked />
             </label>
 
-            <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/60 border border-blue-500/25 cursor-pointer">
-              <div>
-                <div class="text-sm font-semibold text-white">Prikaži postupak rešenja</div>
-                <div class="text-xs text-slate-400">Kratko objašnjenje posle odgovora</div>
-              </div>
-              <input id="toggle-explain" type="checkbox" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+            <label class="toggle-card">
+              <span>
+                <span class="toggle-title" style="display:block">Prikaži postupak rešenja</span>
+                <span class="toggle-sub" style="display:block">Kratko objašnjenje posle svakog odgovora</span>
+              </span>
+              <input id="toggle-explain" type="checkbox" checked />
             </label>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <div id="best-score-banner" class="text-xs text-sky-300/90 flex items-center gap-2">
-              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
-              <span>Najbolji rezultat: <strong id="best-score-val" class="text-amber-300">0 Matematičkih dinara</strong></span>
+          <div class="lobby-footer">
+            <div id="best-score-banner" class="best-banner">
+              <span data-icon="award" data-icon-class="ui-icon"></span>
+              <span>Najbolji rezultat: <strong id="best-score-val">0 Matematičkih dinara</strong></span>
             </div>
-            <button id="btn-start-game" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-full font-extrabold text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 shadow-lg shadow-amber-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base">
-              <i data-lucide="play" class="w-5 h-5 fill-slate-950"></i>
-              Započni kviz
+            <button id="btn-start-game" type="button" class="btn-primary">
+              <span data-icon="play" data-icon-class="ui-icon"></span>
+              <span>Započni kviz</span>
             </button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
-          <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Zagarantovane sume: 10.000 i 320.000 Matematičkih dinara</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="keyboard" class="w-4 h-4 text-sky-400"></i> Prečice: A, B, C, D i Enter</span>
+        <div class="lobby-hints">
+          <span class="lobby-hint-item">
+            <span data-icon="shield-check" data-icon-class="ui-icon"></span>
+            <span>Zagarantovane sume: 10.000 i 320.000 Matematičkih dinara</span>
+          </span>
+          <span class="lobby-hint-item">
+            <span data-icon="keyboard" data-icon-class="ui-icon"></span>
+            <span>Prečice: A, B, C, D, Enter i M</span>
+          </span>
         </div>
       </section>
 
       <!-- SCREEN 2: ACTIVE GAME -->
-      <section id="screen-game" class="hidden w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-          <!-- Left / Main Stage -->
-          <div class="lg:col-span-8 xl:col-span-9 space-y-4">
-
-            <!-- Status & Lifelines Bar (mobile/tablet lifelines + timer) -->
-            <div class="flex flex-wrap items-center justify-between gap-3 mil-box px-4 py-3">
-              <div class="flex items-center gap-3">
-                <span id="q-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 border border-amber-400/50 text-amber-300">
-                  Pitanje 1 / 15
-                </span>
-                <span id="q-topic" class="text-xs sm:text-sm font-medium text-sky-200">
-                  5. razred • Aritmetika
-                </span>
+      <section id="screen-game" class="screen-game hidden" aria-label="Aktivna partija kviza">
+        <div class="game-layout">
+          <div class="game-stage">
+            <!-- Status Bar -->
+            <div class="mil-box status-bar">
+              <div class="status-left">
+                <span id="q-badge" class="q-badge">Pitanje 1 / 15</span>
+                <span id="mode-badge" class="mode-badge hidden">Trening</span>
+                <span id="q-topic" class="q-topic">5. razred • Aritmetika</span>
               </div>
-
-              <div class="flex items-center gap-3">
-                <!-- Timer Ring -->
-                <div id="timer-wrap" class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/80 border border-sky-400/40">
-                  <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i>
-                  <span id="timer-text" class="font-mono font-extrabold text-sm text-white min-w-[3rem] text-center">30s</span>
+              <div class="status-right">
+                <div id="timer-wrap" class="timer-pill" aria-live="polite" aria-atomic="true">
+                  <span data-icon="clock" data-icon-class="ui-icon ui-icon-sm"></span>
+                  <span id="timer-text">30s</span>
                 </div>
-                <button id="btn-swap-question" type="button" title="Zameni pitanje drugom oblašću (koristiti samo ako gradivo još nije obrađeno)" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-950/90 border border-sky-400/40 text-sky-200 hover:border-amber-400 hover:text-amber-300 transition flex items-center gap-1.5">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <button id="btn-swap-question" type="button" class="pill-btn" title="Zameni pitanje drugom oblašću (koristiti samo ako gradivo još nije obrađeno)">
+                  <span data-icon="refresh-cw" data-icon-class="ui-icon ui-icon-sm"></span>
                   <span>Zameni pitanje</span>
-                  <span id="swap-count-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300">0</span>
+                  <span id="swap-count-badge" class="swap-count-badge hidden">0</span>
                 </button>
-                <button id="btn-walk-away" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/90 border border-slate-500/40 text-slate-200 hover:border-amber-400 hover:text-amber-300 transition">
-                  Odustani
-                </button>
+                <button id="btn-walk-away" type="button" class="pill-btn">Odustani</button>
               </div>
             </div>
 
-            <!-- Mobile Lifelines Strip -->
-            <div class="flex lg:hidden items-center justify-center gap-4">
-              <button type="button" data-lifeline="5050" class="lifeline-btn relative w-16 h-11 rounded-full flex items-center justify-center text-xs font-black text-white">
-                50:50
+            <!-- Mobile Lifelines -->
+            <div class="lifelines-mobile" role="group" aria-label="Pomoći u kvizu">
+              <button type="button" data-lifeline="5050" class="lifeline-btn" aria-label="Pomoć 50 prema 50 — uklanja dva netačna odgovora">50:50</button>
+              <button type="button" data-lifeline="audience" class="lifeline-btn" aria-label="Pomoć publike" title="Pomoć publike">
+                <span data-icon="users" data-icon-class="ui-icon-lg"></span>
               </button>
-              <button type="button" data-lifeline="audience" class="lifeline-btn relative w-16 h-11 rounded-full flex items-center justify-center text-white" title="Pomoć publike">
-                <i data-lucide="users" class="w-5 h-5"></i>
-              </button>
-              <button type="button" data-lifeline="phone" class="lifeline-btn relative w-16 h-11 rounded-full flex items-center justify-center text-white" title="Pozovi prijatelja">
-                <i data-lucide="phone-call" class="w-5 h-5"></i>
+              <button type="button" data-lifeline="phone" class="lifeline-btn" aria-label="Pozovi prijatelja" title="Pozovi prijatelja">
+                <span data-icon="phone-call" data-icon-class="ui-icon-lg"></span>
               </button>
             </div>
 
             <!-- Question Box -->
-            <div class="mil-box px-5 py-7 sm:px-8 sm:py-9 text-center relative overflow-hidden">
-              <div class="text-xs uppercase tracking-[0.2em] font-bold text-amber-400/90 mb-2">
-                Za <span id="q-prize-text">1.000 Matematičkih dinara</span>
-              </div>
-              <h2 id="question-text" class="text-xl sm:text-2xl md:text-[1.65rem] font-bold text-white leading-snug">
-                Učitavanje pitanja...
-              </h2>
-              <div id="swap-notice" class="hidden mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 border border-amber-400/35 text-amber-200">
-                <i data-lucide="info" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i>
-                <span id="swap-notice-text">Zamenjeno drugom oblašću — koristi samo za neobrađeno gradivo.</span>
+            <div class="mil-box question-box">
+              <div id="q-prize-wrap" class="question-prize">Za 1.000 Matematičkih dinara</div>
+              <h2 id="question-text" class="question-text">Učitavanje pitanja...</h2>
+              <div id="diagram-wrap" class="diagram-wrap hidden"></div>
+              <div id="swap-notice" class="swap-notice hidden" role="status" aria-live="polite">
+                <span data-icon="info" data-icon-class="ui-icon ui-icon-sm"></span>
+                <span id="swap-notice-text">Zamenjeno drugom oblašću.</span>
               </div>
             </div>
 
-            <!-- Options Grid (2x2) -->
-            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <button type="button" data-index="0" class="mil-option px-5 py-4 text-left flex items-center gap-3.5">
-                <span class="opt-letter font-black text-amber-400 text-lg w-6 flex-shrink-0">A:</span>
-                <span class="opt-text font-semibold text-base sm:text-lg text-white leading-snug"></span>
+            <!-- Options Grid -->
+            <div id="options-grid" class="options-grid" role="group" aria-label="Ponuđeni odgovori">
+              <button type="button" data-index="0" class="mil-option">
+                <span class="opt-letter">A:</span>
+                <span class="opt-text"></span>
               </button>
-              <button type="button" data-index="1" class="mil-option px-5 py-4 text-left flex items-center gap-3.5">
-                <span class="opt-letter font-black text-amber-400 text-lg w-6 flex-shrink-0">B:</span>
-                <span class="opt-text font-semibold text-base sm:text-lg text-white leading-snug"></span>
+              <button type="button" data-index="1" class="mil-option">
+                <span class="opt-letter">B:</span>
+                <span class="opt-text"></span>
               </button>
-              <button type="button" data-index="2" class="mil-option px-5 py-4 text-left flex items-center gap-3.5">
-                <span class="opt-letter font-black text-amber-400 text-lg w-6 flex-shrink-0">C:</span>
-                <span class="opt-text font-semibold text-base sm:text-lg text-white leading-snug"></span>
+              <button type="button" data-index="2" class="mil-option">
+                <span class="opt-letter">C:</span>
+                <span class="opt-text"></span>
               </button>
-              <button type="button" data-index="3" class="mil-option px-5 py-4 text-left flex items-center gap-3.5">
-                <span class="opt-letter font-black text-amber-400 text-lg w-6 flex-shrink-0">D:</span>
-                <span class="opt-text font-semibold text-base sm:text-lg text-white leading-snug"></span>
+              <button type="button" data-index="3" class="mil-option">
+                <span class="opt-letter">D:</span>
+                <span class="opt-text"></span>
               </button>
             </div>
 
-            <!-- Confirm Final Answer / Feedback Bar -->
-            <div id="action-bar" class="min-h-[76px] flex items-center justify-center">
-              <!-- Confirm Prompt -->
-              <div id="confirm-bar" class="hidden w-full mil-box px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 border-amber-400/70">
-                <div class="text-sm sm:text-base font-semibold text-amber-200 flex items-center gap-2">
-                  <i data-lucide="help-circle" class="w-5 h-5 text-amber-400 flex-shrink-0"></i>
-                  <span>Da li je <strong id="selected-letter-label" class="text-white">A</strong> tvoj konačan odgovor?</span>
+            <!-- Confirm / Feedback Bar -->
+            <div id="action-bar" class="action-bar" aria-live="polite">
+              <div id="confirm-bar" class="mil-box confirm-bar hidden">
+                <div class="confirm-prompt">
+                  <span data-icon="help-circle" data-icon-class="ui-icon-lg"></span>
+                  <span>Da li je <strong id="selected-letter-label">A</strong> tvoj konačan odgovor?</span>
                 </div>
-                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                  <button id="btn-change-answer" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-                    Promeni
-                  </button>
-                  <button id="btn-lock-answer" type="button" class="flex-1 sm:flex-none px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:from-amber-300 hover:to-orange-400 shadow-lg shadow-amber-500/30 transition">
-                    Konačan odgovor!
-                  </button>
+                <div class="confirm-actions">
+                  <button id="btn-change-answer" type="button" class="btn-secondary" style="padding:8px 18px;font-size:0.84rem">Promeni</button>
+                  <button id="btn-lock-answer" type="button" class="btn-primary" style="padding:8px 22px;font-size:0.86rem">Konačan odgovor!</button>
                 </div>
               </div>
 
-              <!-- Post-answer Feedback & Math Explanation -->
-              <div id="feedback-bar" class="hidden w-full mil-box px-5 py-4 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5">
-                    <span id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"></span>
+              <div id="feedback-bar" class="mil-box feedback-bar hidden">
+                <div class="feedback-top">
+                  <div class="feedback-left">
+                    <span id="feedback-icon" class="feedback-icon"></span>
                     <div>
-                      <div id="feedback-title" class="font-extrabold text-base sm:text-lg"></div>
-                      <div id="feedback-sub" class="text-xs sm:text-sm text-slate-300"></div>
+                      <div id="feedback-title" class="feedback-title"></div>
+                      <div id="feedback-sub" class="feedback-sub"></div>
                     </div>
                   </div>
-                  <button id="btn-next-step" type="button" class="px-6 py-2.5 rounded-full font-extrabold text-sm bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 hover:from-sky-300 hover:to-blue-400 transition flex items-center justify-center gap-1.5 flex-shrink-0">
+                  <button id="btn-next-step" type="button" class="btn-next">
                     <span id="btn-next-label">Sledeće pitanje</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <span data-icon="arrow-right" data-icon-class="ui-icon"></span>
                   </button>
                 </div>
-                <div id="explanation-box" class="hidden px-4 py-3 rounded-xl bg-slate-950/70 border border-sky-500/25 text-sm text-sky-100 leading-relaxed">
-                  <span class="font-bold text-amber-300">Postupak: </span>
+                <div id="explanation-box" class="explanation-box hidden">
+                  <span class="explanation-label">Postupak: </span>
                   <span id="explanation-text"></span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Right Sidebar: Lifelines & 15-Level Money Ladder (Desktop) -->
-          <aside class="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-4">
-            <!-- Lifelines -->
-            <div class="mil-box p-4">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300/90 text-center mb-3">
-                Pomoći
-              </div>
-              <div class="grid grid-cols-3 gap-2.5">
-                <button type="button" data-lifeline="5050" class="lifeline-btn relative h-12 rounded-full flex items-center justify-center text-sm font-black text-white" title="Pola-pola (uklanja 2 netačna odgovora)">
-                  50:50
+          <!-- Desktop Sidebar -->
+          <aside class="game-sidebar" aria-label="Pomoći i novčana lestvica">
+            <div class="mil-box sidebar-box">
+              <div class="sidebar-title">Pomoći</div>
+              <div class="lifelines-grid">
+                <button type="button" data-lifeline="5050" class="lifeline-btn" aria-label="Pomoć 50 prema 50" title="Pola-pola (uklanja 2 netačna odgovora)">50:50</button>
+                <button type="button" data-lifeline="audience" class="lifeline-btn" aria-label="Pomoć publike" title="Pomoć publike">
+                  <span data-icon="users" data-icon-class="ui-icon-lg"></span>
                 </button>
-                <button type="button" data-lifeline="audience" class="lifeline-btn relative h-12 rounded-full flex items-center justify-center text-white" title="Pomoć publike">
-                  <i data-lucide="users" class="w-5 h-5"></i>
-                </button>
-                <button type="button" data-lifeline="phone" class="lifeline-btn relative h-12 rounded-full flex items-center justify-center text-white" title="Pozovi prijatelja">
-                  <i data-lucide="phone-call" class="w-5 h-5"></i>
+                <button type="button" data-lifeline="phone" class="lifeline-btn" aria-label="Pozovi prijatelja" title="Pozovi prijatelja">
+                  <span data-icon="phone-call" data-icon-class="ui-icon-lg"></span>
                 </button>
               </div>
             </div>
 
-            <!-- Prize Ladder -->
-            <div class="mil-box p-3">
-              <div id="ladder-desktop" class="flex flex-col gap-0.5 text-sm"></div>
+            <div class="mil-box sidebar-box">
+              <div id="ladder-desktop" class="ladder-list"></div>
             </div>
           </aside>
         </div>
       </section>
 
-      <!-- SCREEN 3: GAME OVER / VICTORY -->
-      <section id="screen-end" class="hidden max-w-2xl mx-auto w-full text-center space-y-6 py-4">
-        <div class="mil-box p-6 sm:p-8 space-y-5">
-          <div id="end-icon-wrap" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2"></div>
+      <!-- SCREEN 3: END / SUMMARY + PEDAGOGICAL ANALYTICS -->
+      <section id="screen-end" class="screen-end hidden" aria-labelledby="end-title">
+        <div class="mil-box end-card">
+          <div id="end-icon-wrap" class="end-icon-wrap"></div>
           <div>
-            <div id="end-kicker" class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400"></div>
-            <h2 id="end-title" class="text-2xl sm:text-4xl font-black text-white mt-1"></h2>
-            <p id="end-message" class="text-slate-300 text-sm sm:text-base mt-2"></p>
+            <div id="end-kicker" class="end-kicker"></div>
+            <h2 id="end-title" class="end-title"></h2>
+            <p id="end-message" class="end-message"></p>
           </div>
 
-          <div class="py-4 px-6 rounded-2xl bg-slate-950/80 border border-amber-400/40 inline-block">
-            <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Osvojena suma</div>
-            <div id="end-prize" class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-yellow-500 mt-1">
-              0 Matematičkih dinara
+          <div class="end-prize-box">
+            <div id="end-prize-label" class="end-prize-label">Osvojena suma</div>
+            <div id="end-prize" class="end-prize-val">0 Matematičkih dinara</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Tačnih</div>
+              <div id="stat-correct" class="stat-value is-good">0 / 15</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Iskorišćeno pomoći</div>
+              <div id="stat-lifelines" class="stat-value is-accent">0 / 3</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Zamene pitanja</div>
+              <div id="stat-swaps" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Rekord (razred)</div>
+              <div id="stat-best" class="stat-value is-gold">0 Mat. din.</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center pt-2">
-            <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/25">
-              <div class="text-xs text-slate-400">Tačnih</div>
-              <div id="stat-correct" class="text-lg font-extrabold text-emerald-400 mt-0.5">0 / 15</div>
+          <div id="analytics-box" class="analytics-box hidden">
+            <div class="section-heading" style="margin-bottom:0">
+              <span data-icon="list-checks" data-icon-class="ui-icon"></span>
+              <span>Rezime po oblastima iz partije</span>
             </div>
-            <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/25">
-              <div class="text-xs text-slate-400">Iskorišćeno pomoći</div>
-              <div id="stat-lifelines" class="text-lg font-extrabold text-sky-300 mt-0.5">0 / 3</div>
+            <div id="analytics-chips" class="analytics-chips"></div>
+            <div>
+              <button id="btn-toggle-review" type="button" class="pill-btn" aria-expanded="false" aria-controls="review-list">
+                Pregledaj sva pitanja iz partije
+              </button>
             </div>
-            <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/25">
-              <div class="text-xs text-slate-400">Zamene pitanja</div>
-              <div id="stat-swaps" class="text-lg font-extrabold text-amber-200 mt-0.5">0</div>
-            </div>
-            <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/25">
-              <div class="text-xs text-slate-400">Rekord</div>
-              <div id="stat-best" class="text-lg font-extrabold text-amber-300 mt-0.5">0 Matematičkih dinara</div>
-            </div>
+            <div id="review-list" class="review-list custom-scroll hidden"></div>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button id="btn-play-again" type="button" class="w-full sm:w-auto px-7 py-3 rounded-full font-extrabold text-slate-950 bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 transition flex items-center justify-center gap-2">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-              Igraj ponovo
+          <div class="end-actions">
+            <button id="btn-play-again" type="button" class="btn-primary">
+              <span data-icon="rotate-ccw" data-icon-class="ui-icon"></span>
+              <span>Igraj ponovo</span>
             </button>
-            <button id="btn-back-menu" type="button" class="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-sky-200 bg-blue-950/80 border border-sky-400/40 hover:border-amber-400 hover:text-amber-300 transition">
-              Promeni razred
-            </button>
+            <button id="btn-back-menu" type="button" class="btn-secondary">Promeni razred ili režim</button>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- MODAL: AUDIENCE / PHONE / WALK AWAY / MOBILE LADDER / SCRATCHPAD -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modal-card" class="mil-box w-full max-w-md p-6 space-y-4 relative">
-      <div class="flex items-center justify-between gap-2 border-b border-blue-500/25 pb-3">
-        <h3 id="modal-title" class="text-lg font-extrabold text-amber-300 flex items-center gap-2"></h3>
-        <button id="btn-close-modal" type="button" class="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- GENERIC MODAL (AUDIENCE / PHONE / WALK AWAY / MOBILE LADDER) -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-card" class="mil-box modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title"></h3>
+        <button id="btn-close-modal" type="button" class="modal-close" aria-label="Zatvori prozor">
+          <span data-icon="x" data-icon-class="ui-icon-lg"></span>
         </button>
       </div>
-      <div id="modal-body" class="text-sm text-slate-200"></div>
-      <div id="modal-footer" class="flex justify-end gap-2 pt-2"></div>
+      <div id="modal-body" class="modal-body custom-scroll"></div>
+      <div id="modal-footer" class="modal-footer"></div>
     </div>
   </div>
 
-  <!-- SCRATCHPAD DRAWER MODAL -->
-  <div id="scratchpad-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="mil-box w-full max-w-lg p-5 space-y-3">
-      <div class="flex items-center justify-between border-b border-blue-500/25 pb-2.5">
-        <h3 class="text-base font-extrabold text-sky-300 flex items-center gap-2">
-          <i data-lucide="pencil-line" class="w-4 h-4 text-amber-400"></i>
-          Pomoćni papir za računanje
+  <!-- DUAL-MODE SCRATCHPAD MODAL (CANVAS DRAWING + TEXT NOTES) -->
+  <div id="scratchpad-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="scratchpad-title">
+    <div class="mil-box modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 id="scratchpad-title" class="modal-title">
+          <span data-icon="pencil-line" data-icon-class="ui-icon"></span>
+          <span>Pomoćni papir za računanje</span>
         </h3>
-        <button id="btn-close-scratchpad" type="button" class="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button id="btn-close-scratchpad" type="button" class="modal-close" aria-label="Zatvori pomoćni papir">
+          <span data-icon="x" data-icon-class="ui-icon-lg"></span>
         </button>
       </div>
-      <textarea id="scratchpad-input" rows="7" placeholder="Ovde možeš da zapišeš račun, jednačinu ili pomoćne korake..." class="w-full rounded-xl bg-slate-950/85 border border-blue-500/35 p-3.5 text-sm text-white font-mono focus:outline-none focus:border-amber-400 resize-y"></textarea>
-      <div class="flex items-center justify-between">
-        <button id="btn-clear-scratchpad" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200 px-3 py-1.5 rounded-lg bg-rose-950/50 border border-rose-500/30">
-          Obriši beleške
+
+      <div class="scratch-tabs" role="tablist" aria-label="Režim pomoćnog papira">
+        <button id="tab-scratch-draw" type="button" role="tab" aria-selected="true" aria-controls="panel-scratch-draw" class="scratch-tab is-active">
+          <span data-icon="pen-tool" data-icon-class="ui-icon ui-icon-sm"></span>
+          <span>Tabla za crtanje</span>
         </button>
-        <button id="btn-done-scratchpad" type="button" class="px-5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300">
-          Zatvori
+        <button id="tab-scratch-text" type="button" role="tab" aria-selected="false" aria-controls="panel-scratch-text" class="scratch-tab">
+          <span data-icon="type" data-icon-class="ui-icon ui-icon-sm"></span>
+          <span>Beleške (tekst)</span>
         </button>
+      </div>
+
+      <div id="panel-scratch-draw" role="tabpanel" aria-labelledby="tab-scratch-draw">
+        <div class="canvas-toolbar">
+          <div class="canvas-colors" role="group" aria-label="Boja olovke">
+            <button type="button" class="swatch-btn is-active" data-pen-color="#fbbf24" style="background:#fbbf24" aria-label="Žuta olovka"></button>
+            <button type="button" class="swatch-btn" data-pen-color="#38bdf8" style="background:#38bdf8" aria-label="Plava olovka"></button>
+            <button type="button" class="swatch-btn" data-pen-color="#34d399" style="background:#34d399" aria-label="Zelena olovka"></button>
+            <button type="button" class="swatch-btn" data-pen-color="#f43f5e" style="background:#f43f5e" aria-label="Crvena olovka"></button>
+            <button type="button" class="swatch-btn" data-pen-color="#0f172a" style="background:#0f172a;border-color:#94a3b8" aria-label="Tamna olovka"></button>
+          </div>
+          <button id="btn-scratch-eraser" type="button" class="pill-btn" aria-pressed="false">
+            <span data-icon="eraser" data-icon-class="ui-icon ui-icon-sm"></span>
+            <span>Gumica</span>
+          </button>
+        </div>
+        <canvas id="scratchpad-canvas" class="scratch-canvas" aria-label="Tabla za crtanje računa"></canvas>
+      </div>
+
+      <div id="panel-scratch-text" class="hidden" role="tabpanel" aria-labelledby="tab-scratch-text">
+        <textarea id="scratchpad-input" class="scratch-textarea" placeholder="Ovde možeš da zapišeš račun, jednačinu ili pomoćne korake..." aria-label="Tekstualne beleške"></textarea>
+      </div>
+
+      <div class="scratch-footer">
+        <button id="btn-clear-scratchpad" type="button" class="btn-danger-soft">Obriši</button>
+        <button id="btn-done-scratchpad" type="button" class="btn-primary" style="padding:8px 20px;font-size:0.84rem">Zatvori</button>
       </div>
     </div>
   </div>
-
-  <script>
-    /* ============================================================
-       1. PRIZE LADDER & QUESTION BANK (60 VERIFIED MATH PROBLEMS)
-       ============================================================ */
-    const PRIZES = [
-      1000, 2000, 3000, 5000, 10000,
-      20000, 40000, 80000, 160000, 320000,
-      640000, 1250000, 2500000, 3750000, 5000000
-    ];
-    const SAFE_LEVELS = new Set([4, 9]); // 0-indexed: 5th (10.000) and 10th (320.000)
-    const LETTERS = ['A', 'B', 'C', 'D'];
-
-    const QUESTION_BANK = [
-      // ==================== 5. RAZRED (15) ====================
-      {
-        id: 'g5_1', grade: 5, diff: 1, topic: 'Redosled računskih operacija',
-        question: 'Koliko iznosi 15 + 28 · 0?',
-        options: ['0', '15', '28', '43'],
-        correct: 1,
-        hint: 'Pazi na redosled operacija: množenje uvek ide pre sabiranja!',
-        explanation: 'Prvo množimo 28 · 0 = 0, a zatim sabiramo 15 + 0 = 15.'
-      },
-      {
-        id: 'g5_2', grade: 5, diff: 2, topic: 'Deljivost brojeva',
-        question: 'Koji od sledećih brojeva je deljiv i sa 2 i sa 5?',
-        options: ['125', '134', '140', '152'],
-        correct: 2,
-        hint: 'Broj je deljiv i sa 2 i sa 5 ako je deljiv sa 10, odnosno završava se određenom cifrom.',
-        explanation: 'Broj je deljiv i sa 2 i sa 5 ako mu je poslednja cifra 0. Od ponuđenih, to je 140.'
-      },
-      {
-        id: 'g5_3', grade: 5, diff: 3, topic: 'Geometrija — Uglovi',
-        question: 'Koliki je zbir unutrašnjih uglova svakog trougla?',
-        options: ['90°', '180°', '270°', '360°'],
-        correct: 1,
-        hint: 'To je jednako opruženom uglu.',
-        explanation: 'Zbir unutrašnjih uglova u svakom trouglu iznosi tačno 180°.'
-      },
-      {
-        id: 'g5_4', grade: 5, diff: 4, topic: 'Obim kvadrata',
-        question: 'Ako je obim kvadrata 36 cm, kolika je dužina njegove stranice?',
-        options: ['6 cm', '8 cm', '9 cm', '12 cm'],
-        correct: 2,
-        hint: 'Kvadrat ima 4 jednake stranice, pa obim podeli sa 4.',
-        explanation: 'O = 4 · a, pa je a = 36 : 4 = 9 cm.'
-      },
-      {
-        id: 'g5_5', grade: 5, diff: 5, topic: 'Razlomci',
-        question: 'Koliko iznosi 3/4 od broja 60?',
-        options: ['40', '45', '48', '50'],
-        correct: 1,
-        hint: 'Prvo nađi jednu četvrtinu od 60, pa to pomnoži sa 3.',
-        explanation: '60 : 4 = 15 (to je 1/4), a zatim 15 · 3 = 45.'
-      },
-      {
-        id: 'g5_6', grade: 5, diff: 6, topic: 'Jednačine',
-        question: 'Reši jednačinu: 3x − 7 = 14.',
-        options: ['x = 5', 'x = 6', 'x = 7', 'x = 8'],
-        correct: 2,
-        hint: 'Prebaci −7 na desnu stranu kao +7, pa podeli sa 3.',
-        explanation: '3x = 14 + 7 ⇒ 3x = 21 ⇒ x = 21 : 3 = 7.'
-      },
-      {
-        id: 'g5_7', grade: 5, diff: 7, topic: 'Decimalni brojevi',
-        question: 'Koliko iznosi 0,25 + 1,75 · 2?',
-        options: ['3,5', '3,75', '4', '4,25'],
-        correct: 1,
-        hint: 'Prvo pomnoži 1,75 sa 2, pa tek onda dodaj 0,25.',
-        explanation: '1,75 · 2 = 3,5, a zatim 0,25 + 3,5 = 3,75.'
-      },
-      {
-        id: 'g5_8', grade: 5, diff: 8, topic: 'NZD',
-        question: 'Koliki je najveći zajednički delilac (NZD) brojeva 24 i 36?',
-        options: ['6', '8', '12', '18'],
-        correct: 2,
-        hint: 'Oba broja su deljiva sa 6, ali postoji još veći broj koji deli i 24 i 36.',
-        explanation: '24 = 2 · 12 i 36 = 3 · 12, a 2 i 3 su uzajamno prosti, pa je NZD(24, 36) = 12.'
-      },
-      {
-        id: 'g5_9', grade: 5, diff: 9, topic: 'Prosti brojevi',
-        question: 'Koji je najmanji prost broj?',
-        options: ['0', '1', '2', '3'],
-        correct: 2,
-        hint: 'Broj 1 nije ni prost ni složen jer ima samo jednog delioca. Postoji jedan paran prost broj!',
-        explanation: 'Broj 2 je najmanji prost broj i ujedno jedini paran prost broj (deljiv je samo sa 1 i sa samim sobom).'
-      },
-      {
-        id: 'g5_10', grade: 5, diff: 10, topic: 'Površina i merne jedinice',
-        question: 'Kolika je površina pravougaonika čije su stranice 12 cm i 50 mm?',
-        options: ['60 cm²', '600 cm²', '62 cm²', '120 cm²'],
-        correct: 0,
-        hint: 'Pazi na jedinice! Pretvori 50 mm u centimetre pre množenja.',
-        explanation: '50 mm = 5 cm. Površina je P = a · b = 12 cm · 5 cm = 60 cm².'
-      },
-      {
-        id: 'g5_11', grade: 5, diff: 11, topic: 'Komplementni uglovi',
-        question: 'Koliki je komplementan ugao uglu od 37°?',
-        options: ['43°', '53°', '63°', '143°'],
-        correct: 1,
-        hint: 'Komplementni uglovi zajedno čine prav ugao (90°).',
-        explanation: 'Zbir komplementnih uglova je 90°, pa je 90° − 37° = 53°.'
-      },
-      {
-        id: 'g5_12', grade: 5, diff: 12, topic: 'Tekstualni zadatak',
-        question: 'Automobil za 2 sata pređe 150 km stalnom brzinom. Koliko kilometara će preći za 3,5 sata?',
-        options: ['225 km', '250 km', '262,5 km', '275 km'],
-        correct: 2,
-        hint: 'Prvo izračunaj koliko pređe za 1 sat (75 km), pa pomnoži sa 3,5.',
-        explanation: 'Brzina je 150 : 2 = 75 km/h. Za 3,5 sata pređe 75 · 3,5 = 262,5 km.'
-      },
-      {
-        id: 'g5_13', grade: 5, diff: 13, topic: 'Oduzimanje razlomaka',
-        question: 'Koliko iznosi razlika 5/6 − 3/8?',
-        options: ['2/24', '7/24', '11/24', '1/2'],
-        correct: 2,
-        hint: 'Najmanji zajednički imenilac za 6 i 8 je 24.',
-        explanation: '5/6 − 3/8 = 20/24 − 9/24 = 11/24.'
-      },
-      {
-        id: 'g5_14', grade: 5, diff: 14, topic: 'Kombinatorika',
-        question: 'Koliko različitih trocifrenih brojeva može da se napiše ciframa 1, 2 i 3 bez ponavljanja cifara?',
-        options: ['3', '6', '9', '12'],
-        correct: 1,
-        hint: 'Za prvu cifru imaš 3 izbora, za drugu 2, a za treću 1 izbor.',
-        explanation: 'Broj mogućih rasporeda je 3 · 2 · 1 = 6 (123, 132, 213, 231, 312, 321).'
-      },
-      {
-        id: 'g5_15', grade: 5, diff: 15, topic: 'Logički zadatak',
-        question: 'Zbir tri uzastopna prirodna broja je 78. Koji je najveći od ta tri broja?',
-        options: ['25', '26', '27', '28'],
-        correct: 2,
-        hint: 'Podeli 78 sa 3 da dobiješ srednji od ta tri broja, pa dodaj 1 za najveći.',
-        explanation: 'Srednji broj je 78 : 3 = 26, pa su brojevi 25, 26 i 27. Najveći je 27.'
-      },
-
-      // ==================== 6. RAZRED (15) ====================
-      {
-        id: 'g6_1', grade: 6, diff: 1, topic: 'Celi brojevi',
-        question: 'Koliko iznosi (−8) + 13?',
-        options: ['−21', '−5', '5', '21'],
-        correct: 2,
-        hint: 'Sabiramo brojeve različitih znakova: oduzmi manju apsolutnu vrednost od veće.',
-        explanation: '13 − 8 = 5, a pošto je 13 veće po apsolutnoj vrednosti, znak je pozitivan: +5.'
-      },
-      {
-        id: 'g6_2', grade: 6, diff: 2, topic: 'Množenje celih brojeva',
-        question: 'Koliko iznosi (−4) · (−7)?',
-        options: ['−28', '−11', '11', '28'],
-        correct: 3,
-        hint: 'Proizvod dva negativna broja je uvek pozitivan broj.',
-        explanation: 'Minus puta minus daje plus: (−4) · (−7) = +28.'
-      },
-      {
-        id: 'g6_3', grade: 6, diff: 3, topic: 'Apsolutna vrednost',
-        question: 'Kolika je apsolutna vrednost broja −19?',
-        options: ['−19', '0', '19', '1/19'],
-        correct: 2,
-        hint: 'Apsolutna vrednost je rastojanje broja od nule na brojevnoj pravoj.',
-        explanation: 'Apsolutna vrednost je uvek nenegativna: |−19| = 19.'
-      },
-      {
-        id: 'g6_4', grade: 6, diff: 4, topic: 'Jednačine sa celim brojevima',
-        question: 'Ako je 2x + 10 = 4, koliko iznosi x?',
-        options: ['−7', '−3', '3', '7'],
-        correct: 1,
-        hint: 'Prvo izračunaj 4 − 10, pa dobijeni negativni broj podeli sa 2.',
-        explanation: '2x = 4 − 10 ⇒ 2x = −6 ⇒ x = −3.'
-      },
-      {
-        id: 'g6_5', grade: 6, diff: 5, topic: 'Stepenovanje',
-        question: 'Koliko iznosi (−2)³?',
-        options: ['−8', '−6', '6', '8'],
-        correct: 0,
-        hint: 'Pomnoži (−2) · (−2) · (−2). Neparan stepen negativnog broja ostaje negativan.',
-        explanation: '(−2)³ = (−2) · (−2) · (−2) = 4 · (−2) = −8.'
-      },
-      {
-        id: 'g6_6', grade: 6, diff: 6, topic: 'Suplementni uglovi',
-        question: 'Koliki je suplementan ugao uglu od 115°?',
-        options: ['55°', '65°', '75°', '85°'],
-        correct: 1,
-        hint: 'Zbir suplementnih uglova je 180°.',
-        explanation: '180° − 115° = 65°.'
-      },
-      {
-        id: 'g6_7', grade: 6, diff: 7, topic: 'Četvorougao',
-        question: 'Koji četvorougao ima sve četiri stranice jednake, a uglovi mu ne moraju biti pravi?',
-        options: ['Pravougaonik', 'Trapez', 'Romb', 'Deltoid'],
-        correct: 2,
-        hint: 'Izgleda kao „nakrivljeni“ kvadrat.',
-        explanation: 'Romb je paralelogram čije su sve četiri stranice jednake dužine.'
-      },
-      {
-        id: 'g6_8', grade: 6, diff: 8, topic: 'Sabiranje i oduzimanje celih brojeva',
-        question: 'Izračunaj: −15 − (−9) + (−4).',
-        options: ['−28', '−10', '−2', '10'],
-        correct: 1,
-        hint: 'Oduzimanje negativnog broja (−(−9)) postaje +9.',
-        explanation: '−15 + 9 − 4 = −6 − 4 = −10.'
-      },
-      {
-        id: 'g6_9', grade: 6, diff: 9, topic: 'Uglovi trougla i razmera',
-        question: 'Ako su uglovi trougla u razmeri 2 : 3 : 4, koliki je najveći ugao tog trougla?',
-        options: ['60°', '72°', '80°', '90°'],
-        correct: 2,
-        hint: 'Saberi delove 2 + 3 + 4 = 9, podeli 180° sa 9, pa pomnoži sa 4.',
-        explanation: '2k + 3k + 4k = 180° ⇒ 9k = 180° ⇒ k = 20°. Najveći ugao je 4 · 20° = 80°.'
-      },
-      {
-        id: 'g6_10', grade: 6, diff: 10, topic: 'Proporcija',
-        question: 'Reši proporciju: x : 12 = 5 : 4.',
-        options: ['x = 10', 'x = 14', 'x = 15', 'x = 16'],
-        correct: 2,
-        hint: 'Proizvod spoljašnjih članova jednak je proizvodu unutrašnjih: 4x = 12 · 5.',
-        explanation: '4 · x = 12 · 5 ⇒ 4x = 60 ⇒ x = 15.'
-      },
-      {
-        id: 'g6_11', grade: 6, diff: 11, topic: 'Površina trougla',
-        question: 'Kolika je površina trougla čija je osnovica 14 cm, a odgovarajuća visina 9 cm?',
-        options: ['46 cm²', '63 cm²', '112 cm²', '126 cm²'],
-        correct: 1,
-        hint: 'Ne zaboravi da proizvod osnovice i visine podeliš sa 2!',
-        explanation: 'P = (a · h) / 2 = (14 · 9) / 2 = 7 · 9 = 63 cm².'
-      },
-      {
-        id: 'g6_12', grade: 6, diff: 12, topic: 'Obrnuta proporcionalnost',
-        question: 'Ako 6 radnika završi posao za 10 dana, za koliko dana će isti posao završiti 4 radnika?',
-        options: ['6 dana', '12 dana', '15 dana', '18 dana'],
-        correct: 2,
-        hint: 'Manje radnika znači VIŠE dana — ovo je obrnuta proporcionalnost!',
-        explanation: 'Ukupan rad je 6 · 10 = 60 radnih dana. Za 4 radnika potrebno je 60 : 4 = 15 dana.'
-      },
-      {
-        id: 'g6_13', grade: 6, diff: 13, topic: 'Deljenje racionalnih brojeva',
-        question: 'Koliko iznosi (−3/4) : (9/8)?',
-        options: ['−2/3', '−3/2', '−27/32', '2/3'],
-        correct: 0,
-        hint: 'Deljenje razlomkom pretvara se u množenje njegovom recipročnom vrednošću (8/9).',
-        explanation: '(−3/4) · (8/9) = −24/36, što posle skraćivanja sa 12 daje −2/3.'
-      },
-      {
-        id: 'g6_14', grade: 6, diff: 14, topic: 'Četvorougao',
-        question: 'Koliki je zbir unutrašnjih uglova svakog četvorougla?',
-        options: ['180°', '270°', '360°', '540°'],
-        correct: 2,
-        hint: 'Dijagonala deli svaki četvorougao na dva trougla.',
-        explanation: 'Pošto se četvorougao može podeliti na 2 trougla, zbir uglova je 2 · 180° = 360°.'
-      },
-      {
-        id: 'g6_15', grade: 6, diff: 15, topic: 'Površina trapeza',
-        question: 'Kolika je površina trapeza čije su osnovice 11 cm i 7 cm, a visina 6 cm?',
-        options: ['48 cm²', '54 cm²', '66 cm²', '108 cm²'],
-        correct: 1,
-        hint: 'Formula je srednja linija puta visina: ((a + b) / 2) · h.',
-        explanation: 'P = ((11 + 7) / 2) · 6 = 9 · 6 = 54 cm².'
-      },
-
-      // ==================== 7. RAZRED (15) ====================
-      {
-        id: 'g7_1', grade: 7, diff: 1, topic: 'Kvadratni koren',
-        question: 'Koliko iznosi √144?',
-        options: ['11', '12', '13', '14'],
-        correct: 1,
-        hint: 'Koji pozitivan broj pomnožen samim sobom daje 144?',
-        explanation: '12 · 12 = 144, pa je √144 = 12.'
-      },
-      {
-        id: 'g7_2', grade: 7, diff: 2, topic: 'Procenti',
-        question: 'Koliko iznosi 25% od broja 240?',
-        options: ['48', '50', '60', '80'],
-        correct: 2,
-        hint: '25% je tačno jedna četvrtina.',
-        explanation: '25% = 1/4, pa je 240 : 4 = 60.'
-      },
-      {
-        id: 'g7_3', grade: 7, diff: 3, topic: 'Pitagorina teorema',
-        question: 'Ako su katete pravouglog trougla 6 cm i 8 cm, kolika je dužina hipotenuze?',
-        options: ['9 cm', '10 cm', '12 cm', '14 cm'],
-        correct: 1,
-        hint: 'Primenimo c² = a² + b²: 36 + 64 = 100.',
-        explanation: 'c = √(6² + 8²) = √(36 + 64) = √100 = 10 cm.'
-      },
-      {
-        id: 'g7_4', grade: 7, diff: 4, topic: 'Polinomi',
-        question: 'Pojednostavi izraz: 3(2x − 5) − 4x.',
-        options: ['2x − 5', '2x − 15', '10x − 15', '2x + 15'],
-        correct: 1,
-        hint: 'Pomnoži trojkom oba člana u zagradi, pa oduzmi 4x.',
-        explanation: '3(2x − 5) − 4x = 6x − 15 − 4x = 2x − 15.'
-      },
-      {
-        id: 'g7_5', grade: 7, diff: 5, topic: 'Kvadrat binoma',
-        question: 'Koliko iznosi (a + 3)²?',
-        options: ['a² + 9', 'a² + 3a + 9', 'a² + 6a + 9', 'a² + 6a + 6'],
-        correct: 2,
-        hint: 'Ne zaboravi dvostruki prvi puta drugi: (a + b)² = a² + 2ab + b².',
-        explanation: '(a + 3)² = a² + 2 · a · 3 + 3² = a² + 6a + 9.'
-      },
-      {
-        id: 'g7_6', grade: 7, diff: 6, topic: 'Obim kruga',
-        question: 'Koliki je obim kruga čiji je poluprečnik r = 5 cm?',
-        options: ['5π cm', '10π cm', '25π cm', '50π cm'],
-        correct: 1,
-        hint: 'Formula za obim kruga je O = 2 · r · π.',
-        explanation: 'O = 2 · 5 · π = 10π cm.'
-      },
-      {
-        id: 'g7_7', grade: 7, diff: 7, topic: 'Operacije sa korenima',
-        question: 'Koliko iznosi √50 − √18?',
-        options: ['√32', '2√2', '3√2', '4√2'],
-        correct: 1,
-        hint: 'Izvuci cele brojeve ispred korena: 50 = 25 · 2, a 18 = 9 · 2.',
-        explanation: '√50 − √18 = 5√2 − 3√2 = 2√2.'
-      },
-      {
-        id: 'g7_8', grade: 7, diff: 8, topic: 'Procentni račun',
-        question: 'Cena jakne od 8.000 RSD snižena je za 15%. Kolika je nova cena?',
-        options: ['6.500 RSD', '6.800 RSD', '7.000 RSD', '7.200 RSD'],
-        correct: 1,
-        hint: '10% od 8.000 je 800, a 5% je 400, pa je popust ukupno 1.200 RSD.',
-        explanation: '15% od 8.000 je 1.200 RSD, pa je nova cena 8.000 − 1.200 = 6.800 RSD.'
-      },
-      {
-        id: 'g7_9', grade: 7, diff: 9, topic: 'Mnogougao',
-        question: 'Koliki je zbir unutrašnjih uglova pravilnog šestougla?',
-        options: ['540°', '640°', '720°', '900°'],
-        correct: 2,
-        hint: 'Formula za zbir uglova n-tougla je (n − 2) · 180°.',
-        explanation: 'Za n = 6 dobijamo (6 − 2) · 180° = 4 · 180° = 720°.'
-      },
-      {
-        id: 'g7_10', grade: 7, diff: 10, topic: 'Razlika kvadrata',
-        question: 'Rastavi na činioce izraz: x² − 49.',
-        options: ['(x − 7)²', '(x + 7)²', '(x − 7)(x + 7)', '(x − 49)(x + 1)'],
-        correct: 2,
-        hint: 'Prepoznaj razliku kvadrata: a² − b² = (a − b)(a + b).',
-        explanation: 'Pošto je 49 = 7², dobijamo x² − 7² = (x − 7)(x + 7).'
-      },
-      {
-        id: 'g7_11', grade: 7, diff: 11, topic: 'Primena Pitagorine teoreme',
-        question: 'Kolika je dužina dijagonale kvadrata čija je stranica 6 cm?',
-        options: ['6 cm', '6√2 cm', '6√3 cm', '12 cm'],
-        correct: 1,
-        hint: 'Dijagonala kvadrata je d = a√2.',
-        explanation: 'd = √(6² + 6²) = √(2 · 36) = 6√2 cm.'
-      },
-      {
-        id: 'g7_12', grade: 7, diff: 12, topic: 'Površina kruga',
-        question: 'Kolika je površina kruga čiji je prečnik 12 cm?',
-        options: ['12π cm²', '24π cm²', '36π cm²', '144π cm²'],
-        correct: 2,
-        hint: 'Pazi! Dat je prečnik (12 cm), pa je poluprečnik upola manji (6 cm).',
-        explanation: 'Poluprečnik je r = 12 : 2 = 6 cm, pa je P = r²π = 6²π = 36π cm².'
-      },
-      {
-        id: 'g7_13', grade: 7, diff: 13, topic: 'Algebarski izrazi',
-        question: 'Ako je a − b = 5 i a + b = 9, koliko iznosi a² − b²?',
-        options: ['14', '36', '45', '56'],
-        correct: 2,
-        hint: 'Ne moraš da tražiš a i b posebno — samo iskoristi formulu za razliku kvadrata!',
-        explanation: 'a² − b² = (a − b)(a + b) = 5 · 9 = 45.'
-      },
-      {
-        id: 'g7_14', grade: 7, diff: 14, topic: 'Jednakostranični trougao',
-        question: 'Kolika je dužina visine jednakostraničnog trougla čija je stranica 8 cm?',
-        options: ['4 cm', '4√2 cm', '4√3 cm', '8√3 cm'],
-        correct: 2,
-        hint: 'Formula za visinu jednakostraničnog trougla je h = (a√3) / 2.',
-        explanation: 'h = (8√3) / 2 = 4√3 cm.'
-      },
-      {
-        id: 'g7_15', grade: 7, diff: 15, topic: 'Dijagonale mnogougla',
-        question: 'Koliko ukupno dijagonala ima pravilan osmougao?',
-        options: ['16', '20', '24', '28'],
-        correct: 1,
-        hint: 'Formula za ukupan broj dijagonala je Dn = n(n − 3) / 2.',
-        explanation: 'Za n = 8: D₈ = 8 · (8 − 3) / 2 = 8 · 5 / 2 = 20 dijagonala.'
-      },
-
-      // ==================== 8. RAZRED (15) ====================
-      {
-        id: 'g8_1', grade: 8, diff: 1, topic: 'Linearna funkcija',
-        question: 'Koja od sledećih tačaka pripada grafiku funkcije y = 2x − 3?',
-        options: ['(2, 3)', '(4, 5)', '(3, 4)', '(1, 1)'],
-        correct: 1,
-        hint: 'Uvrsti x-koordinatu u formulu 2x − 3 i proveri da li dobijaš y-koordinatu.',
-        explanation: 'Za x = 4 dobijamo y = 2 · 4 − 3 = 8 − 3 = 5, pa tačka (4, 5) pripada grafiku.'
-      },
-      {
-        id: 'g8_2', grade: 8, diff: 2, topic: 'Geometrijska tela — Kocka',
-        question: 'Kolika je zapremina kocke čija je ivica 4 cm?',
-        options: ['16 cm³', '48 cm³', '64 cm³', '96 cm³'],
-        correct: 2,
-        hint: 'Zapremina kocke je V = a³.',
-        explanation: 'V = 4³ = 4 · 4 · 4 = 64 cm³.'
-      },
-      {
-        id: 'g8_3', grade: 8, diff: 3, topic: 'Linearna funkcija',
-        question: 'Koliki je koeficijent pravca prave y = −3x + 7?',
-        options: ['−3', '3', '7', '−7'],
-        correct: 0,
-        hint: 'U jednačini y = kx + n, koeficijent pravca je broj uz x.',
-        explanation: 'Koeficijent pravca k je broj koji množi x, dakle k = −3.'
-      },
-      {
-        id: 'g8_4', grade: 8, diff: 4, topic: 'Sistemi linearnih jednačina',
-        question: 'Koje je rešenje sistema jednačina: x + y = 10 i x − y = 4?',
-        options: ['x = 6, y = 4', 'x = 7, y = 3', 'x = 8, y = 2', 'x = 5, y = 5'],
-        correct: 1,
-        hint: 'Saberi levu stranu sa levom i desnu sa desnom: 2x = 14.',
-        explanation: 'Sabiranjem jednačina dobijamo 2x = 14 ⇒ x = 7, a zatim y = 10 − 7 = 3.'
-      },
-      {
-        id: 'g8_5', grade: 8, diff: 5, topic: 'Površina kocke',
-        question: 'Kolika je površina kocke čija je ivica 5 cm?',
-        options: ['100 cm²', '125 cm²', '150 cm²', '175 cm²'],
-        correct: 2,
-        hint: 'Kocka ima 6 jednakih kvadratnih strana: P = 6 · a².',
-        explanation: 'P = 6 · 5² = 6 · 25 = 150 cm².'
-      },
-      {
-        id: 'g8_6', grade: 8, diff: 6, topic: 'Nula linearne funkcije',
-        question: 'U kojoj tački grafik funkcije y = 4x − 8 seče x-osu?',
-        options: ['(0, −8)', '(2, 0)', '(−2, 0)', '(4, 0)'],
-        correct: 1,
-        hint: 'Na x-osi je uvek y = 0, pa reši 4x − 8 = 0.',
-        explanation: 'Postavljamo y = 0: 4x − 8 = 0 ⇒ 4x = 8 ⇒ x = 2. Tačka preseka je (2, 0).'
-      },
-      {
-        id: 'g8_7', grade: 8, diff: 7, topic: 'Sličnost trouglova',
-        question: 'Ako su dva trougla slična sa koeficijentom sličnosti k = 3, u kom odnosu su njihove površine?',
-        options: ['3 : 1', '6 : 1', '9 : 1', '27 : 1'],
-        correct: 2,
-        hint: 'Odnos površina sličnih figura jednak je kvadratu koeficijenta sličnosti (k²).',
-        explanation: 'P₁ : P₂ = k² = 3² = 9 : 1.'
-      },
-      {
-        id: 'g8_8', grade: 8, diff: 8, topic: 'Valjak',
-        question: 'Kolika je zapremina valjka poluprečnika baze 3 cm i visine 5 cm?',
-        options: ['15π cm³', '30π cm³', '45π cm³', '75π cm³'],
-        correct: 2,
-        hint: 'Formula za zapreminu valjka je V = r² · π · H.',
-        explanation: 'V = 3² · π · 5 = 9 · 5 · π = 45π cm³.'
-      },
-      {
-        id: 'g8_9', grade: 8, diff: 9, topic: 'Kvadar — Dijagonala',
-        question: 'Kolika je prostorna dijagonala kvadra čije su ivice 3 cm, 4 cm i 12 cm?',
-        options: ['13 cm', '14 cm', '15 cm', '19 cm'],
-        correct: 0,
-        hint: 'D = √(a² + b² + c²): 9 + 16 + 144 = 169.',
-        explanation: 'D = √(3² + 4² + 12²) = √(9 + 16 + 144) = √169 = 13 cm.'
-      },
-      {
-        id: 'g8_10', grade: 8, diff: 10, topic: 'Piramida',
-        question: 'Kolika je zapremina pravilne četvorostrane piramide osnovne ivice 6 cm i visine 5 cm?',
-        options: ['30 cm³', '60 cm³', '90 cm³', '180 cm³'],
-        correct: 1,
-        hint: 'Zapremina piramide je V = (B · H) / 3, gde je baza kvadrat površine 36 cm².',
-        explanation: 'B = 6² = 36 cm², pa je V = (36 · 5) / 3 = 12 · 5 = 60 cm³.'
-      },
-      {
-        id: 'g8_11', grade: 8, diff: 11, topic: 'Paralelne prave',
-        question: 'Za koju vrednost parametra k je prava y = kx + 2 paralelna pravoj y = 5x − 9?',
-        options: ['k = −5', 'k = 2', 'k = 5', 'k = −9'],
-        correct: 2,
-        hint: 'Paralelne prave imaju isti koeficijent pravca!',
-        explanation: 'Dve prave su paralelne ako i samo ako su im koeficijenti pravca jednaki, dakle k = 5.'
-      },
-      {
-        id: 'g8_12', grade: 8, diff: 12, topic: 'Lopta',
-        question: 'Kolika je površina lopte čiji je poluprečnik 3 cm?',
-        options: ['12π cm²', '24π cm²', '36π cm²', '48π cm²'],
-        correct: 2,
-        hint: 'Površina lopte iznosi P = 4 · r² · π.',
-        explanation: 'P = 4 · 3² · π = 4 · 9 · π = 36π cm².'
-      },
-      {
-        id: 'g8_13', grade: 8, diff: 13, topic: 'Kupa',
-        question: 'Izvodnica prave kupe je 13 cm, a poluprečnik osnove 5 cm. Kolika je visina kupe?',
-        options: ['8 cm', '10 cm', '11 cm', '12 cm'],
-        correct: 3,
-        hint: 'Poluprečnik, visina i izvodnica čine pravougli trougao: s² = r² + H².',
-        explanation: 'H = √(13² − 5²) = √(169 − 25) = √144 = 12 cm.'
-      },
-      {
-        id: 'g8_14', grade: 8, diff: 14, topic: 'Zapremina kupe',
-        question: 'Kolika je zapremina kupe poluprečnika 6 cm i visine 10 cm?',
-        options: ['60π cm³', '120π cm³', '180π cm³', '360π cm³'],
-        correct: 1,
-        hint: 'Zapremina kupe je trećina zapremine valjka: V = (r² · π · H) / 3.',
-        explanation: 'V = (6² · π · 10) / 3 = (360π) / 3 = 120π cm³.'
-      },
-      {
-        id: 'g8_15', grade: 8, diff: 15, topic: 'Jednačina prave kroz dve tačke',
-        question: 'Prava prolazi kroz tačke A(1, 3) i B(3, 11). Koja je njena jednačina?',
-        options: ['y = 4x − 1', 'y = 4x + 1', 'y = 3x + 2', 'y = 2x + 5'],
-        correct: 0,
-        hint: 'Izračunaj nagib k = (11 − 3) / (3 − 1) = 4, pa proveri za tačku A(1, 3).',
-        explanation: 'k = (11 − 3) / (3 − 1) = 8 / 2 = 4. Iz 3 = 4 · 1 + n sledi n = −1, pa je y = 4x − 1.'
-      },
-      // ==================== 5. RAZRED — DODATNI ZADACI (15) ====================
-      {
-        id: 'g5_16', grade: 5, diff: 1, topic: 'Redosled računskih operacija',
-        question: 'Koliko iznosi 100 − 36 : 4?',
-        options: ['16', '81', '91', '96'],
-        correct: 2,
-        hint: 'Deljenje uvek ima prednost u odnosu na oduzimanje.',
-        explanation: 'Prvo podelimo 36 : 4 = 9, a zatim oduzmemo 100 − 9 = 91.'
-      },
-      {
-        id: 'g5_17', grade: 5, diff: 2, topic: 'Deljivost brojeva',
-        question: 'Koji je od sledećih brojeva deljiv sa 3?',
-        options: ['124', '235', '342', '415'],
-        correct: 2,
-        hint: 'Broj je deljiv sa 3 ako je zbir njegovih cifara deljiv sa 3.',
-        explanation: 'Zbir cifara broja 342 je 3 + 4 + 2 = 9, što je deljivo sa 3.'
-      },
-      {
-        id: 'g5_18', grade: 5, diff: 3, topic: 'Geometrija — Uglovi',
-        question: 'Kako se zove ugao koji je veći od 90°, a manji od 180°?',
-        options: ['Oštar ugao', 'Prav ugao', 'Tup ugao', 'Opružen ugao'],
-        correct: 2,
-        hint: 'Oštar je manji od 90°, prav je tačno 90°, a ovaj je između pravog i opruženog.',
-        explanation: 'Svaki ugao između 90° i 180° naziva se tup ugao.'
-      },
-      {
-        id: 'g5_19', grade: 5, diff: 4, topic: 'Obim pravougaonika',
-        question: 'Koliki je obim pravougaonika čije su stranice 8 cm i 5 cm?',
-        options: ['13 cm', '26 cm', '40 cm', '30 cm'],
-        correct: 1,
-        hint: 'Pravougaonik ima po dve jednake stranice: O = 2 · (a + b).',
-        explanation: 'O = 2 · (8 + 5) = 2 · 13 = 26 cm.'
-      },
-      {
-        id: 'g5_20', grade: 5, diff: 5, topic: 'Razlomci',
-        question: 'Koliko iznosi 2/5 od broja 45?',
-        options: ['15', '18', '20', '25'],
-        correct: 1,
-        hint: 'Podeli 45 sa 5 da dobiješ jednu petinu, pa pomnoži sa 2.',
-        explanation: '45 : 5 = 9 (jedna petina), pa je 9 · 2 = 18.'
-      },
-      {
-        id: 'g5_21', grade: 5, diff: 6, topic: 'Jednačine',
-        question: 'Reši jednačinu: 4x + 5 = 37.',
-        options: ['x = 6', 'x = 7', 'x = 8', 'x = 9'],
-        correct: 2,
-        hint: 'Prvo oduzmi 5 od 37, pa dobijeni broj podeli sa 4.',
-        explanation: '4x = 37 − 5 ⇒ 4x = 32 ⇒ x = 32 : 4 = 8.'
-      },
-      {
-        id: 'g5_22', grade: 5, diff: 7, topic: 'Decimalni brojevi',
-        question: 'Koliko iznosi 3,6 − 0,4 · 5?',
-        options: ['1,6', '2,6', '16', '1,2'],
-        correct: 0,
-        hint: 'Prvo pomnoži 0,4 sa 5, pa tek onda oduzmi od 3,6.',
-        explanation: '0,4 · 5 = 2, a zatim 3,6 − 2 = 1,6.'
-      },
-      {
-        id: 'g5_23', grade: 5, diff: 8, topic: 'NZS',
-        question: 'Koliki je najmanji zajednički sadržalac (NZS) brojeva 12 i 18?',
-        options: ['6', '24', '36', '72'],
-        correct: 2,
-        hint: 'Traži najmanji broj koji je deljiv i sa 12 i sa 18.',
-        explanation: 'Sadržaoci broja 18 su 18, 36, 54... Broj 36 je deljiv i sa 12, pa je NZS(12, 18) = 36.'
-      },
-      {
-        id: 'g5_24', grade: 5, diff: 9, topic: 'Prosti brojevi',
-        question: 'Koji od sledećih brojeva je prost broj?',
-        options: ['21', '27', '29', '33'],
-        correct: 2,
-        hint: 'Tri ponuđena broja su deljiva sa 3. Pronađi onaj koji nije!',
-        explanation: '21 = 3·7, 27 = 3·9, 33 = 3·11, dok je 29 deljiv samo sa 1 i sa samim sobom.'
-      },
-      {
-        id: 'g5_25', grade: 5, diff: 10, topic: 'Površina kvadrata',
-        question: 'Kolika je površina kvadrata čiji je obim 28 cm?',
-        options: ['14 cm²', '28 cm²', '49 cm²', '56 cm²'],
-        correct: 2,
-        hint: 'Prvo iz obima nađi stranicu kvadrata (a = 28 : 4), pa izračunaj P = a².',
-        explanation: 'Stranica kvadrata je a = 28 : 4 = 7 cm, pa je površina P = 7 · 7 = 49 cm².'
-      },
-      {
-        id: 'g5_26', grade: 5, diff: 11, topic: 'Uglovi trougla',
-        question: 'Dva ugla trougla su 48° i 67°. Koliki je treći ugao tog trougla?',
-        options: ['55°', '65°', '75°', '85°'],
-        correct: 1,
-        hint: 'Saberi poznata dva ugla i oduzmi ih od 180°.',
-        explanation: '48° + 67° = 115°, pa je treći ugao 180° − 115° = 65°.'
-      },
-      {
-        id: 'g5_27', grade: 5, diff: 12, topic: 'Tekstualni zadatak',
-        question: 'Marko je kupio 3 sveske po 120 RSD i 2 olovke po 65 RSD. Koliki kusur dobija ako plati novčanicom od 1.000 RSD?',
-        options: ['490 RSD', '510 RSD', '520 RSD', '590 RSD'],
-        correct: 1,
-        hint: 'Izračunaj ukupan račun (360 + 130), pa ga oduzmi od 1.000.',
-        explanation: '3 · 120 + 2 · 65 = 360 + 130 = 490 RSD. Kusur je 1.000 − 490 = 510 RSD.'
-      },
-      {
-        id: 'g5_28', grade: 5, diff: 13, topic: 'Sabiranje razlomaka',
-        question: 'Koliko iznosi zbir 3/4 + 5/6?',
-        options: ['8/10', '17/12', '19/12', '15/24'],
-        correct: 2,
-        hint: 'Najmanji zajednički imenilac za 4 i 6 je 12.',
-        explanation: '3/4 + 5/6 = 9/12 + 10/12 = 19/12.'
-      },
-      {
-        id: 'g5_29', grade: 5, diff: 14, topic: 'Deljivost',
-        question: 'Koliko ima prirodnih brojeva manjih od 100 koji su deljivi i sa 3 i sa 4?',
-        options: ['6', '7', '8', '9'],
-        correct: 2,
-        hint: 'Brojevi deljivi i sa 3 i sa 4 su zapravo sadržaoci broja 12.',
-        explanation: 'To su 12, 24, 36, 48, 60, 72, 84 i 96 — ukupno 8 brojeva.'
-      },
-      {
-        id: 'g5_30', grade: 5, diff: 15, topic: 'Logički zadatak',
-        question: 'Zbir dva broja je 54, a njihova razlika je 12. Koji je veći od ta dva broja?',
-        options: ['21', '31', '33', '42'],
-        correct: 2,
-        hint: 'Saberi zbir i razliku (54 + 12) i podeli sa 2.',
-        explanation: 'Veći broj je (54 + 12) : 2 = 66 : 2 = 33 (manji je 21; provera: 33 + 21 = 54, 33 − 21 = 12).'
-      },
-
-      // ==================== 6. RAZRED — DODATNI ZADACI (15) ====================
-      {
-        id: 'g6_16', grade: 6, diff: 1, topic: 'Celi brojevi',
-        question: 'Koliko iznosi (−12) + (−9)?',
-        options: ['−21', '−3', '3', '21'],
-        correct: 0,
-        hint: 'Sabiramo dva negativna broja: saberi njihove vrednosti i stavi znak minus.',
-        explanation: '(−12) + (−9) = −(12 + 9) = −21.'
-      },
-      {
-        id: 'g6_17', grade: 6, diff: 2, topic: 'Deljenje celih brojeva',
-        question: 'Koliko iznosi 36 : (−6)?',
-        options: ['−30', '−6', '6', '30'],
-        correct: 1,
-        hint: 'Količnik pozitivnog i negativnog broja je negativan.',
-        explanation: '36 : 6 = 6, a zbog različitih znakova rezultat je −6.'
-      },
-      {
-        id: 'g6_18', grade: 6, diff: 3, topic: 'Apsolutna vrednost',
-        question: 'Koliko iznosi |−7| + |−5|?',
-        options: ['−12', '−2', '2', '12'],
-        correct: 3,
-        hint: 'Apsolutna vrednost oba broja je pozitivna pre nego što ih sabereš.',
-        explanation: '|−7| = 7 i |−5| = 5, pa je 7 + 5 = 12.'
-      },
-      {
-        id: 'g6_19', grade: 6, diff: 4, topic: 'Jednačine sa celim brojevima',
-        question: 'Reši jednačinu: 3x − 5 = −20.',
-        options: ['x = −5', 'x = −8', 'x = 5', 'x = 8'],
-        correct: 0,
-        hint: 'Prebaci −5 na desnu stranu kao +5: −20 + 5 = −15.',
-        explanation: '3x = −20 + 5 ⇒ 3x = −15 ⇒ x = −5.'
-      },
-      {
-        id: 'g6_20', grade: 6, diff: 5, topic: 'Stepenovanje',
-        question: 'Koliko iznosi (−3)² + (−2)³?',
-        options: ['−17', '−1', '1', '17'],
-        correct: 2,
-        hint: 'Parni stepen negativnog broja je pozitivan (+9), a neparni ostaje negativan (−8).',
-        explanation: '(−3)² = 9 i (−2)³ = −8, pa je 9 + (−8) = 1.'
-      },
-      {
-        id: 'g6_21', grade: 6, diff: 6, topic: 'Jednakokraki trougao',
-        question: 'Ugao pri vrhu jednakokrakog trougla iznosi 50°. Koliki je ugao na osnovici tog trougla?',
-        options: ['50°', '65°', '75°', '130°'],
-        correct: 1,
-        hint: 'Uglovi na osnovici jednakokrakog trougla su jednaki!',
-        explanation: '(180° − 50°) : 2 = 130° : 2 = 65°.'
-      },
-      {
-        id: 'g6_22', grade: 6, diff: 7, topic: 'Četvorougao',
-        question: 'Koji četvorougao ima tačno jedan par paralelnih stranica?',
-        options: ['Paralelogram', 'Romb', 'Trapez', 'Pravougaonik'],
-        correct: 2,
-        hint: 'Te dve paralelne stranice nazivaju se osnovice.',
-        explanation: 'Trapez je četvorougao koji ima jedan par paralelnih stranica (osnovice).'
-      },
-      {
-        id: 'g6_23', grade: 6, diff: 8, topic: 'Računanje sa celim brojevima',
-        question: 'Izračunaj: (−4) · 5 − (−12).',
-        options: ['−32', '−8', '8', '32'],
-        correct: 1,
-        hint: 'Prvo pomnoži (−4) · 5 = −20, a −(−12) postaje +12.',
-        explanation: '−20 + 12 = −8.'
-      },
-      {
-        id: 'g6_24', grade: 6, diff: 9, topic: 'Razmera',
-        question: 'Dužina od 45 cm podeljena je u razmeri 4 : 5. Kolika je dužina kraćeg dela?',
-        options: ['15 cm', '20 cm', '25 cm', '30 cm'],
-        correct: 1,
-        hint: 'Podeli 45 sa zbirom 4 + 5 = 9, pa pomnoži sa 4.',
-        explanation: '4k + 5k = 45 ⇒ 9k = 45 ⇒ k = 5 cm. Kraći deo je 4 · 5 = 20 cm.'
-      },
-      {
-        id: 'g6_25', grade: 6, diff: 10, topic: 'Proporcija',
-        question: 'Reši proporciju: 18 : x = 6 : 7.',
-        options: ['x = 14', 'x = 19', 'x = 21', 'x = 24'],
-        correct: 2,
-        hint: 'Primenimo osnovno pravilo proporcije: 6x = 18 · 7.',
-        explanation: '6x = 18 · 7 ⇒ x = (18 · 7) : 6 = 3 · 7 = 21.'
-      },
-      {
-        id: 'g6_26', grade: 6, diff: 11, topic: 'Površina paralelograma',
-        question: 'Kolika je površina paralelograma čija je stranica 12 cm, a odgovarajuća visina 7 cm?',
-        options: ['38 cm²', '42 cm²', '84 cm²', '96 cm²'],
-        correct: 2,
-        hint: 'Površina paralelograma je P = a · h (ne deli se sa 2 kao kod trougla!).',
-        explanation: 'P = 12 · 7 = 84 cm².'
-      },
-      {
-        id: 'g6_27', grade: 6, diff: 12, topic: 'Direktna proporcionalnost',
-        question: 'Za 3 sata pumpa napuni 450 litara vode. Koliko litara će napuniti za 5 sati istim tempom?',
-        options: ['600 L', '700 L', '750 L', '900 L'],
-        correct: 2,
-        hint: 'Prvo izračunaj koliko napuni za 1 sat (450 : 3), pa pomnoži sa 5.',
-        explanation: 'Za 1 sat napuni 450 : 3 = 150 L. Za 5 sati napuni 150 · 5 = 750 L.'
-      },
-      {
-        id: 'g6_28', grade: 6, diff: 13, topic: 'Racionalni brojevi',
-        question: 'Koliko iznosi (−2/3) + (5/6)?',
-        options: ['−1/6', '1/6', '1/3', '3/9'],
-        correct: 1,
-        hint: 'Proširi −2/3 na šestine (−4/6), pa dodaj 5/6.',
-        explanation: '−4/6 + 5/6 = 1/6.'
-      },
-      {
-        id: 'g6_29', grade: 6, diff: 14, topic: 'Obim romba',
-        question: 'Koliki je obim romba čija je stranica 8,5 cm?',
-        options: ['17 cm', '25,5 cm', '34 cm', '68 cm'],
-        correct: 2,
-        hint: 'Sve 4 stranice romba su jednake: O = 4 · a.',
-        explanation: 'O = 4 · 8,5 = 34 cm.'
-      },
-      {
-        id: 'g6_30', grade: 6, diff: 15, topic: 'Površina romba',
-        question: 'Kolika je površina romba čije su dijagonale 10 cm i 14 cm?',
-        options: ['24 cm²', '48 cm²', '70 cm²', '140 cm²'],
-        correct: 2,
-        hint: 'Površina romba preko dijagonala je P = (d₁ · d₂) / 2.',
-        explanation: 'P = (10 · 14) / 2 = 140 / 2 = 70 cm².'
-      },
-
-      // ==================== 7. RAZRED — DODATNI ZADACI (15) ====================
-      {
-        id: 'g7_16', grade: 7, diff: 1, topic: 'Kvadratni koren',
-        question: 'Koliko iznosi √169 − √25?',
-        options: ['6', '8', '10', '12'],
-        correct: 1,
-        hint: 'Izračunaj svaki koren posebno (13² = 169, 5² = 25), pa ih oduzmi.',
-        explanation: '√169 − √25 = 13 − 5 = 8.'
-      },
-      {
-        id: 'g7_17', grade: 7, diff: 2, topic: 'Procenti',
-        question: 'Koliko procenata od broja 80 iznosi broj 20?',
-        options: ['20%', '25%', '30%', '40%'],
-        correct: 1,
-        hint: 'Koliki je deo 20 od 80? Skrati razlomak 20/80.',
-        explanation: '20/80 = 1/4 = 0,25 = 25%.'
-      },
-      {
-        id: 'g7_18', grade: 7, diff: 3, topic: 'Pitagorina teorema',
-        question: 'Hipotenuza pravouglog trougla je 13 cm, a jedna kateta je 5 cm. Kolika je druga kateta?',
-        options: ['8 cm', '10 cm', '12 cm', '18 cm'],
-        correct: 2,
-        hint: 'Primenimo b² = c² − a²: 169 − 25 = 144.',
-        explanation: 'b = √(13² − 5²) = √(169 − 25) = √144 = 12 cm.'
-      },
-      {
-        id: 'g7_19', grade: 7, diff: 4, topic: 'Polinomi',
-        question: 'Pojednostavi izraz: 4(x + 2) − 2(x − 3).',
-        options: ['2x + 2', '2x + 5', '2x + 14', '6x + 14'],
-        correct: 2,
-        hint: 'Pazi na minus ispred druge zagrade: −2 · (−3) = +6.',
-        explanation: '4x + 8 − 2x + 6 = 2x + 14.'
-      },
-      {
-        id: 'g7_20', grade: 7, diff: 5, topic: 'Kvadrat binoma',
-        question: 'Koliko iznosi (2x − 1)²?',
-        options: ['4x² − 1', '4x² + 1', '4x² − 2x + 1', '4x² − 4x + 1'],
-        correct: 3,
-        hint: 'Koristi formulu (a − b)² = a² − 2ab + b², gde je a = 2x, b = 1.',
-        explanation: '(2x − 1)² = (2x)² − 2 · 2x · 1 + 1² = 4x² − 4x + 1.'
-      },
-      {
-        id: 'g7_21', grade: 7, diff: 6, topic: 'Obim kruga',
-        question: 'Ako je obim kruga 16π cm, koliki je njegov poluprečnik?',
-        options: ['4 cm', '8 cm', '16 cm', '32 cm'],
-        correct: 1,
-        hint: 'Iz formule O = 2 · r · π sledi 2r = 16.',
-        explanation: '2rπ = 16π ⇒ 2r = 16 ⇒ r = 8 cm.'
-      },
-      {
-        id: 'g7_22', grade: 7, diff: 7, topic: 'Operacije sa korenima',
-        question: 'Koliko iznosi 2√12 + √27?',
-        options: ['5√3', '7√3', '3√15', '7√6'],
-        correct: 1,
-        hint: 'Zapiši 12 kao 4 · 3 i 27 kao 9 · 3, pa izvuci cele brojeve ispred korena.',
-        explanation: '2√12 + √27 = 2 · 2√3 + 3√3 = 4√3 + 3√3 = 7√3.'
-      },
-      {
-        id: 'g7_23', grade: 7, diff: 8, topic: 'Procentni račun',
-        question: 'Cena patika je posle poskupljenja od 20% iznosila 6.000 RSD. Kolika je bila cena pre poskupljenja?',
-        options: ['4.800 RSD', '5.000 RSD', '5.200 RSD', '5.400 RSD'],
-        correct: 1,
-        hint: '6.000 RSD predstavlja 120% početne cene, a ne 100%!',
-        explanation: '1,20 · x = 6.000 ⇒ x = 6.000 : 1,2 = 5.000 RSD.'
-      },
-      {
-        id: 'g7_24', grade: 7, diff: 9, topic: 'Mnogougao',
-        question: 'Koliki je jedan unutrašnji ugao pravilnog petougla?',
-        options: ['90°', '108°', '120°', '135°'],
-        correct: 1,
-        hint: 'Zbir uglova petougla je (5 − 2) · 180° = 540°, pa to podeli sa 5.',
-        explanation: 'α = 540° : 5 = 108°.'
-      },
-      {
-        id: 'g7_25', grade: 7, diff: 10, topic: 'Razlika kvadrata',
-        question: 'Rastavi na činioce: 9x² − 16.',
-        options: ['(3x − 4)²', '(9x − 4)(x + 4)', '(3x − 4)(3x + 4)', '(3x − 8)(3x + 2)'],
-        correct: 2,
-        hint: '9x² je (3x)², a 16 je 4².',
-        explanation: '(3x)² − 4² = (3x − 4)(3x + 4).'
-      },
-      {
-        id: 'g7_26', grade: 7, diff: 11, topic: 'Površina pravouglog trougla',
-        question: 'Kolika je površina pravouglog trougla čije su katete 9 cm i 12 cm?',
-        options: ['36 cm²', '54 cm²', '72 cm²', '108 cm²'],
-        correct: 1,
-        hint: 'Kod pravouglog trougla katete su istovremeno osnovica i visina: P = (a · b) / 2.',
-        explanation: 'P = (9 · 12) / 2 = 9 · 6 = 54 cm².'
-      },
-      {
-        id: 'g7_27', grade: 7, diff: 12, topic: 'Kružni prsten',
-        question: 'Kolika je površina kružnog prstena ako su poluprečnici krugova R = 5 cm i r = 3 cm?',
-        options: ['2π cm²', '4π cm²', '16π cm²', '34π cm²'],
-        correct: 2,
-        hint: 'Oduzmi površinu manjeg kruga od površine većeg: P = (R² − r²)π.',
-        explanation: 'P = (5² − 3²)π = (25 − 9)π = 16π cm².'
-      },
-      {
-        id: 'g7_28', grade: 7, diff: 13, topic: 'Algebarski izrazi',
-        question: 'Ako je x + y = 7 i xy = 10, koliko iznosi x² + y²?',
-        options: ['19', '29', '39', '49'],
-        correct: 1,
-        hint: 'Iskoristi kvadrat zbira: (x + y)² = x² + 2xy + y².',
-        explanation: 'x² + y² = (x + y)² − 2xy = 7² − 2 · 10 = 49 − 20 = 29.'
-      },
-      {
-        id: 'g7_29', grade: 7, diff: 14, topic: 'Jednakostranični trougao',
-        question: 'Kolika je površina jednakostraničnog trougla čija je stranica 6 cm?',
-        options: ['6√3 cm²', '9√3 cm²', '12√3 cm²', '18√3 cm²'],
-        correct: 1,
-        hint: 'Formula za površinu jednakostraničnog trougla je P = (a²√3) / 4.',
-        explanation: 'P = (6²√3) / 4 = 36√3 / 4 = 9√3 cm².'
-      },
-      {
-        id: 'g7_30', grade: 7, diff: 15, topic: 'Mnogougao',
-        question: 'Koliko stranica ima pravilan mnogougao čiji je zbir unutrašnjih uglova 1.080°?',
-        options: ['6', '7', '8', '9'],
-        correct: 2,
-        hint: 'Reši jednačinu (n − 2) · 180° = 1.080°.',
-        explanation: 'n − 2 = 1.080 : 180 = 6 ⇒ n = 8 stranica.'
-      },
-
-      // ==================== 8. RAZRED — DODATNI ZADACI (15) ====================
-      {
-        id: 'g8_16', grade: 8, diff: 1, topic: 'Linearna funkcija',
-        question: 'Za funkciju y = 3x + 2, kolika je vrednost y kada je x = −2?',
-        options: ['−8', '−4', '4', '8'],
-        correct: 1,
-        hint: 'Zameni x brojem −2 i pazi na znak prilikom množenja.',
-        explanation: 'y = 3 · (−2) + 2 = −6 + 2 = −4.'
-      },
-      {
-        id: 'g8_17', grade: 8, diff: 2, topic: 'Zapremina kvadra',
-        question: 'Kolika je zapremina kvadra čije su ivice 2 cm, 5 cm i 7 cm?',
-        options: ['14 cm³', '35 cm³', '70 cm³', '118 cm³'],
-        correct: 2,
-        hint: 'Zapremina kvadra je proizvod sve tri ivice: V = a · b · c.',
-        explanation: 'V = 2 · 5 · 7 = 70 cm³.'
-      },
-      {
-        id: 'g8_18', grade: 8, diff: 3, topic: 'Presek sa y-osom',
-        question: 'U kojoj tački prava y = −2x + 6 seče y-osu?',
-        options: ['(0, −2)', '(0, 6)', '(3, 0)', '(6, 0)'],
-        correct: 1,
-        hint: 'Na y-osi je uvek x = 0.',
-        explanation: 'Za x = 0 dobijamo y = 6, pa je tačka preseka (0, 6).'
-      },
-      {
-        id: 'g8_19', grade: 8, diff: 4, topic: 'Sistemi linearnih jednačina',
-        question: 'Reši sistem jednačina: 2x + y = 11 i x − y = 1.',
-        options: ['x = 3, y = 5', 'x = 4, y = 3', 'x = 5, y = 1', 'x = 4, y = 4'],
-        correct: 1,
-        hint: 'Saberi levu i desnu stranu obe jednačine kako bi se y skratilo.',
-        explanation: 'Sabiranjem dobijamo 3x = 12 ⇒ x = 4, a iz 4 − y = 1 sledi y = 3.'
-      },
-      {
-        id: 'g8_20', grade: 8, diff: 5, topic: 'Površina kvadra',
-        question: 'Kolika je površina kvadra čije su ivice 3 cm, 4 cm i 5 cm?',
-        options: ['47 cm²', '60 cm²', '94 cm²', '120 cm²'],
-        correct: 2,
-        hint: 'Formula je P = 2 · (ab + ac + bc).',
-        explanation: 'P = 2 · (3·4 + 3·5 + 4·5) = 2 · (12 + 15 + 20) = 2 · 47 = 94 cm².'
-      },
-      {
-        id: 'g8_21', grade: 8, diff: 6, topic: 'Nula linearne funkcije',
-        question: 'Kolika je nula funkcije y = −5x + 15?',
-        options: ['x = −3', 'x = 3', 'x = 5', 'x = 15'],
-        correct: 1,
-        hint: 'Izjednači funkciju sa nulom: −5x + 15 = 0.',
-        explanation: '−5x = −15 ⇒ x = 3.'
-      },
-      {
-        id: 'g8_22', grade: 8, diff: 7, topic: 'Sličnost trouglova',
-        question: 'Stranice trougla su 4 cm, 6 cm i 8 cm. Najmanja stranica njemu sličnog trougla je 10 cm. Kolika je njegova najveća stranica?',
-        options: ['14 cm', '16 cm', '18 cm', '20 cm'],
-        correct: 3,
-        hint: 'Najmanja stranica je uvećana 10 : 4 = 2,5 puta. Toliko puta je uvećana i najveća!',
-        explanation: 'Koeficijent sličnosti je k = 10 / 4 = 2,5, pa je najveća stranica 8 · 2,5 = 20 cm.'
-      },
-      {
-        id: 'g8_23', grade: 8, diff: 8, topic: 'Valjak',
-        question: 'Kolika je površina omotača valjka poluprečnika 4 cm i visine 7 cm?',
-        options: ['28π cm²', '56π cm²', '88π cm²', '112π cm²'],
-        correct: 1,
-        hint: 'Omotač valjka je M = 2 · r · π · H.',
-        explanation: 'M = 2 · 4 · π · 7 = 56π cm².'
-      },
-      {
-        id: 'g8_24', grade: 8, diff: 9, topic: 'Kocka',
-        question: 'Kolika je površina dijagonalnog preseka kocke ivice 4 cm?',
-        options: ['8√2 cm²', '16 cm²', '16√2 cm²', '32 cm²'],
-        correct: 2,
-        hint: 'Dijagonalni presek kocke je pravougaonik čije su stranice ivica a i dijagonala osnove a√2.',
-        explanation: 'P = a · a√2 = 4 · 4√2 = 16√2 cm².'
-      },
-      {
-        id: 'g8_25', grade: 8, diff: 10, topic: 'Piramida',
-        question: 'Kolika je površina pravilne četvorostrane piramide osnovne ivice 6 cm i apoteme h = 5 cm?',
-        options: ['60 cm²', '84 cm²', '96 cm²', '120 cm²'],
-        correct: 2,
-        hint: 'Saberi površinu baze (a²) i površinu 4 bočna trougla: 4 · (a · h) / 2.',
-        explanation: 'B = 6² = 36 cm², M = 4 · (6 · 5 / 2) = 60 cm², pa je P = 36 + 60 = 96 cm².'
-      },
-      {
-        id: 'g8_26', grade: 8, diff: 11, topic: 'Linearna funkcija',
-        question: 'Prava y = 2x + n prolazi kroz tačku A(3, 10). Koliko iznosi n?',
-        options: ['n = 2', 'n = 4', 'n = 6', 'n = 7'],
-        correct: 1,
-        hint: 'Uvrsti koordinate tačke A (x = 3, y = 10) u jednačinu prave.',
-        explanation: '10 = 2 · 3 + n ⇒ 10 = 6 + n ⇒ n = 4.'
-      },
-      {
-        id: 'g8_27', grade: 8, diff: 12, topic: 'Lopta',
-        question: 'Kolika je zapremina lopte čiji je poluprečnik 3 cm?',
-        options: ['12π cm³', '27π cm³', '36π cm³', '108π cm³'],
-        correct: 2,
-        hint: 'Zapremina lopte je V = (4/3) · r³ · π.',
-        explanation: 'V = (4/3) · 3³ · π = (4/3) · 27 · π = 36π cm³.'
-      },
-      {
-        id: 'g8_28', grade: 8, diff: 13, topic: 'Kupa',
-        question: 'Kolika je površina omotača kupe poluprečnika 5 cm i izvodnice 10 cm?',
-        options: ['25π cm²', '50π cm²', '75π cm²', '100π cm²'],
-        correct: 1,
-        hint: 'Formula za omotač kupe je M = r · π · s.',
-        explanation: 'M = 5 · π · 10 = 50π cm².'
-      },
-      {
-        id: 'g8_29', grade: 8, diff: 14, topic: 'Prizma',
-        question: 'Zapremina pravilne trostrane prizme je 120 cm³, a površina njene osnove je 15 cm². Kolika je visina prizme?',
-        options: ['6 cm', '8 cm', '10 cm', '12 cm'],
-        correct: 1,
-        hint: 'Iz formule V = B · H sledi da je H = V : B.',
-        explanation: 'H = 120 : 15 = 8 cm.'
-      },
-      {
-        id: 'g8_30', grade: 8, diff: 15, topic: 'Koordinatni sistem',
-        question: 'Kolika je udaljenost tačke A(3, −4) od koordinatnog početka O(0, 0)?',
-        options: ['3', '4', '5', '7'],
-        correct: 2,
-        hint: 'Primenimo Pitagorinu teoremu na koordinate tačke: d = √(x² + y²).',
-        explanation: 'd = √(3² + (−4)²) = √(9 + 16) = √25 = 5.'
-      },
-      // ==================== DODATNE OBLASTI — 5. RAZRED ====================
-      {
-        id: 'g5_32', grade: 5, diff: 3, topic: 'Skupovi',
-        question: 'Ako je A = {1, 2, 3, 4} i B = {3, 4, 5, 6}, koji skup je presek A ∩ B?',
-        options: ['{1, 2}', '{3, 4}', '{5, 6}', '{1, 2, 3, 4, 5, 6}'],
-        correct: 1,
-        hint: 'Presek skupova čine samo oni elementi koji pripadaju i skupu A i skupu B.',
-        explanation: 'Zajednički elementi za oba skupa su 3 i 4, dakle A ∩ B = {3, 4}.'
-      },
-      {
-        id: 'g5_33', grade: 5, diff: 5, topic: 'Merne jedinice',
-        question: 'Koliko kvadratnih metara ima 3 ara (3 a)?',
-        options: ['30 m²', '300 m²', '3.000 m²', '30.000 m²'],
-        correct: 1,
-        hint: 'Jedan ar je kvadrat stranice 10 m, što znači 100 m².',
-        explanation: 'Pošto je 1 a = 100 m², onda je 3 a = 3 · 100 = 300 m².'
-      },
-      {
-        id: 'g5_34', grade: 5, diff: 7, topic: 'Aritmetička sredina',
-        question: 'Učenik je dobio ocene 4, 5, 3, 5 i 3. Kolika je njegova prosečna ocena?',
-        options: ['3,8', '4,0', '4,2', '4,5'],
-        correct: 1,
-        hint: 'Saberi sve ocene i podeli zbir brojem ocena (5).',
-        explanation: '(4 + 5 + 3 + 5 + 3) : 5 = 20 : 5 = 4,0.'
-      },
-      {
-        id: 'g5_35', grade: 5, diff: 9, topic: 'Nejednačine',
-        question: 'Koji je najveći prirodan broj koji zadovoljava nejednačinu x + 7 < 15?',
-        options: ['6', '7', '8', '9'],
-        correct: 1,
-        hint: 'Odredi za koje x je x < 8, pa izaberi najveći prirodan broj manji od 8.',
-        explanation: 'x < 15 − 7 ⇒ x < 8. Najveći prirodan broj manji od 8 je 7.'
-      },
-      {
-        id: 'g5_36', grade: 5, diff: 11, topic: 'Skupovi',
-        question: 'Ako je A = {2, 4, 6, 8} i B = {4, 8, 10}, koliko elemenata ima unija A ∪ B?',
-        options: ['4', '5', '6', '7'],
-        correct: 1,
-        hint: 'Zajednički elementi 4 i 8 se u uniji pišu samo jednom!',
-        explanation: 'A ∪ B = {2, 4, 6, 8, 10}, što je ukupno 5 elemenata.'
-      },
-      {
-        id: 'g5_37', grade: 5, diff: 13, topic: 'Mešoviti brojevi i razlomci',
-        question: 'Koji nepravi razlomak je jednak mešovitom broju 3 2/5?',
-        options: ['11/5', '15/5', '17/5', '19/5'],
-        correct: 2,
-        hint: 'Pomnoži ceo deo (3) sa imeniocem (5) i dodaj brojilac (2).',
-        explanation: '3 2/5 = (3 · 5 + 2) / 5 = 17/5.'
-      },
-      {
-        id: 'g5_38', grade: 5, diff: 15, topic: 'Merne jedinice — Vreme',
-        question: 'Film je počeo u 18:45 i trajao je 110 minuta. U koliko sati se završio?',
-        options: ['20:15', '20:25', '20:35', '20:45'],
-        correct: 2,
-        hint: '110 minuta je 1 sat i 50 minuta.',
-        explanation: '18:45 + 1 h = 19:45, a + 50 min daje 20:35.'
-      },
-
-      // ==================== DODATNE OBLASTI — 6. RAZRED ====================
-      {
-        id: 'g6_31', grade: 6, diff: 2, topic: 'Suprotni brojevi',
-        question: 'Koliki je zbir broja −14 i njemu suprotnog broja?',
-        options: ['−28', '−14', '0', '28'],
-        correct: 2,
-        hint: 'Suprotan broj broju −14 je +14.',
-        explanation: 'Zbir svaka dva suprotna broja uvek je nula: (−14) + 14 = 0.'
-      },
-      {
-        id: 'g6_32', grade: 6, diff: 4, topic: 'Uporedni i unakrsni uglovi',
-        question: 'Dva ugla su unakrsna i jedan od njih iznosi 72°. Koliki je drugi ugao?',
-        options: ['18°', '72°', '108°', '144°'],
-        correct: 1,
-        hint: 'Unakrsni uglovi nastaju presekom dve prave i uvek su jednaki.',
-        explanation: 'Unakrsni uglovi su uvek međusobno jednaki, pa i drugi ugao iznosi 72°.'
-      },
-      {
-        id: 'g6_33', grade: 6, diff: 6, topic: 'Nejednakost trougla',
-        question: 'Od kojih duži NIJE moguće konstruisati trougao?',
-        options: ['3 cm, 4 cm, 5 cm', '5 cm, 5 cm, 8 cm', '4 cm, 5 cm, 10 cm', '6 cm, 7 cm, 9 cm'],
-        correct: 2,
-        hint: 'Zbir dve kraće stranice mora biti strogo veći od najduže stranice.',
-        explanation: 'Za duži 4, 5 i 10 važi 4 + 5 = 9 < 10, pa one ne mogu da obrazuju trougao.'
-      },
-      {
-        id: 'g6_34', grade: 6, diff: 8, topic: 'Nejednačine',
-        question: 'Koje je rešenje nejednačine 2x − 3 ≥ 9?',
-        options: ['x ≥ 3', 'x ≥ 6', 'x ≤ 6', 'x ≥ 12'],
-        correct: 1,
-        hint: 'Prebaci −3 na desnu stranu kao +3, pa podeli sa 2.',
-        explanation: '2x ≥ 9 + 3 ⇒ 2x ≥ 12 ⇒ x ≥ 6.'
-      },
-      {
-        id: 'g6_35', grade: 6, diff: 10, topic: 'Težišna duž i značajne tačke trougla',
-        question: 'Kako se zove tačka u kojoj se seku sve tri visine trougla?',
-        options: ['Težište', 'Ortocentar', 'Centar opisanog kruga', 'Centar upisanog kruga'],
-        correct: 1,
-        hint: 'Visine su normalne (ortogonalne) na stranice trougla.',
-        explanation: 'Presek sve tri visine trougla naziva se ortocentar.'
-      },
-      {
-        id: 'g6_36', grade: 6, diff: 12, topic: 'Srednja linija trougla',
-        question: 'Stranica trougla je 18 cm. Kolika je dužina srednje linije trougla koja joj je paralelna?',
-        options: ['6 cm', '9 cm', '12 cm', '36 cm'],
-        correct: 1,
-        hint: 'Srednja linija trougla je jednaka polovini odgovarajuće stranice.',
-        explanation: 'm = a / 2 = 18 / 2 = 9 cm.'
-      },
-      {
-        id: 'g6_37', grade: 6, diff: 14, topic: 'Uporedni uglovi',
-        question: 'Jedan od dva uporedna ugla je tri puta veći od drugog. Koliki je manji ugao?',
-        options: ['30°', '45°', '60°', '135°'],
-        correct: 1,
-        hint: 'Zbir uporednih uglova je 180°, pa postavi x + 3x = 180°.',
-        explanation: '4x = 180° ⇒ x = 45° (veći je 135°).'
-      },
-      {
-        id: 'g6_38', grade: 6, diff: 15, topic: 'Racionalni brojevi',
-        question: 'Koliko iznosi (−1/2) · (4/5) + 2/5?',
-        options: ['0', '2/5', '4/5', '−2/5'],
-        correct: 0,
-        hint: 'Prvo pomnoži razlomke: (−1/2) · (4/5) = −2/5.',
-        explanation: '(−1/2) · (4/5) = −4/10 = −2/5, pa je −2/5 + 2/5 = 0.'
-      },
-
-      // ==================== DODATNE OBLASTI — 7. RAZRED ====================
-      {
-        id: 'g7_31', grade: 7, diff: 2, topic: 'Stepeni',
-        question: 'Koliko iznosi 2⁴ · 2³?',
-        options: ['2⁷', '2¹²', '4⁷', '4¹²'],
-        correct: 0,
-        hint: 'Pri množenju stepena istih osnova, izložioce sabiramo.',
-        explanation: '2⁴ · 2³ = 2⁴⁺³ = 2⁷.'
-      },
-      {
-        id: 'g7_32', grade: 7, diff: 4, topic: 'Statistika',
-        question: 'Dat je niz brojeva: 3, 7, 5, 9, 11. Kolika je medijana ovog niza?',
-        options: ['5', '7', '8', '9'],
-        correct: 1,
-        hint: 'Prvo poređaj brojeve po veličini: 3, 5, 7, 9, 11, pa uzmi srednji član.',
-        explanation: 'U uređenom nizu 3, 5, 7, 9, 11 srednji (treći) član je 7.'
-      },
-      {
-        id: 'g7_33', grade: 7, diff: 6, topic: 'Centralni i periferijski ugao',
-        question: 'Centralni ugao kruga iznosi 84°. Koliki je periferijski ugao nad istim lukom?',
-        options: ['42°', '84°', '96°', '168°'],
-        correct: 0,
-        hint: 'Periferijski ugao je duplo manji od odgovarajućeg centralnog ugla.',
-        explanation: 'β = α / 2 = 84° / 2 = 42°.'
-      },
-      {
-        id: 'g7_34', grade: 7, diff: 8, topic: 'Stepeni',
-        question: 'Pojednostavi izraz: (a³)⁴ : a⁵.',
-        options: ['a²', 'a⁷', 'a¹²', 'a¹⁷'],
-        correct: 1,
-        hint: 'Prvo (a³)⁴ = a¹², a zatim pri deljenju oduzmi izložioce.',
-        explanation: '(a³)⁴ : a⁵ = a¹² : a⁵ = a¹²⁻⁵ = a⁷.'
-      },
-      {
-        id: 'g7_35', grade: 7, diff: 10, topic: 'Talesova teorema',
-        question: 'Prava paralelna stranici BC trougla ABC seče AB u D i AC u E. Ako je AD = 4, DB = 6 i AE = 6, koliko iznosi EC?',
-        options: ['8', '9', '10', '12'],
-        correct: 1,
-        hint: 'Po Talesovoj teoremi važi razmera AD : DB = AE : EC.',
-        explanation: '4 : 6 = 6 : EC ⇒ 4 · EC = 36 ⇒ EC = 9.'
-      },
-      {
-        id: 'g7_36', grade: 7, diff: 12, topic: 'Kružni isečak',
-        question: 'Kolika je površina kružnog isečka poluprečnika r = 6 cm i centralnog ugla α = 60°?',
-        options: ['3π cm²', '6π cm²', '12π cm²', '36π cm²'],
-        correct: 1,
-        hint: '60° je šestina punog kruga (360° : 60° = 6).',
-        explanation: 'P = (r²π · α) / 360° = (36π · 60) / 360 = 6π cm².'
-      },
-      {
-        id: 'g7_37', grade: 7, diff: 14, topic: 'Jednakokraki trapez — Pitagora',
-        question: 'Osnovice jednakokrakog trapeza su 16 cm i 10 cm, a krak je 5 cm. Kolika je visina trapeza?',
-        options: ['3 cm', '4 cm', '5 cm', '6 cm'],
-        correct: 1,
-        hint: 'Odsečak na donjoj osnovici je (16 − 10) : 2 = 3 cm. Primenimo Pitagoru na krak 5 cm i 3 cm.',
-        explanation: 'x = (16 − 10) / 2 = 3 cm, pa je h = √(5² − 3²) = √16 = 4 cm.'
-      },
-      {
-        id: 'g7_38', grade: 7, diff: 15, topic: 'Verovatnoća',
-        question: 'U kutiji su 4 crvene, 5 plavih i 3 zelene kuglice. Kolika je verovatnoća da nasumično izvučena kuglica bude crvena?',
-        options: ['1/4', '1/3', '5/12', '4/8'],
-        correct: 1,
-        hint: 'Ukupno ima 4 + 5 + 3 = 12 kuglica.',
-        explanation: 'P = 4 / 12 = 1/3.'
-      },
-
-      // ==================== DODATNE OBLASTI — 8. RAZRED ====================
-      {
-        id: 'g8_31', grade: 8, diff: 2, topic: 'Linearne nejednačine',
-        question: 'Reši nejednačinu: −2x < 10.',
-        options: ['x < −5', 'x > −5', 'x < 5', 'x > 5'],
-        correct: 1,
-        hint: 'Pazi! Pri deljenju negativnim brojem (−2), znak nejednakosti se okreće!',
-        explanation: 'Deljenjem sa −2 znak < prelazi u >: x > −5.'
-      },
-      {
-        id: 'g8_32', grade: 8, diff: 4, topic: 'Verovatnoća',
-        question: 'Baca se standardna kockica za igru (brojevi 1–6). Kolika je verovatnoća da padne broj veći od 4?',
-        options: ['1/6', '1/3', '1/2', '2/3'],
-        correct: 1,
-        hint: 'Brojevi veći od 4 su samo 5 i 6 (2 povoljna ishoda od 6).',
-        explanation: 'P = 2 / 6 = 1/3.'
-      },
-      {
-        id: 'g8_33', grade: 8, diff: 6, topic: 'Rastojanje dve tačke',
-        question: 'Koliko je rastojanje između tačaka A(1, 2) i B(4, 6)?',
-        options: ['3', '4', '5', '7'],
-        correct: 2,
-        hint: 'Primenimo formulu d = √((x₂ − x₁)² + (y₂ − y₁)²).',
-        explanation: 'd = √((4 − 1)² + (6 − 2)²) = √(3² + 4²) = √25 = 5.'
-      },
-      {
-        id: 'g8_34', grade: 8, diff: 8, topic: 'Obrtna tela — Odnos valjka i kupe',
-        question: 'Valjak i kupa imaju jednake osnove i jednake visine. Ako je zapremina valjka 90 cm³, kolika je zapremina kupe?',
-        options: ['15 cm³', '30 cm³', '45 cm³', '270 cm³'],
-        correct: 1,
-        hint: 'Zapremina kupe je tačno trećina zapremine valjka iste baze i visine.',
-        explanation: 'V(kupe) = V(valjka) / 3 = 90 / 3 = 30 cm³.'
-      },
-      {
-        id: 'g8_35', grade: 8, diff: 10, topic: 'Linearne nejednačine',
-        question: 'Koji je najmanji ceo broj koji zadovoljava nejednačinu 3(x − 1) > 12?',
-        options: ['4', '5', '6', '7'],
-        correct: 2,
-        hint: 'Podeli obe strane sa 3: x − 1 > 4 ⇒ x > 5.',
-        explanation: '3x − 3 > 12 ⇒ 3x > 15 ⇒ x > 5. Najmanji ceo broj strogo veći od 5 je 6.'
-      },
-      {
-        id: 'g8_36', grade: 8, diff: 12, topic: 'Pravilna šestostrana prizma',
-        question: 'Osnovna ivica pravilne šestostrane prizme je 4 cm, a visina 10 cm. Kolika je površina njenog omotača?',
-        options: ['120 cm²', '160 cm²', '240 cm²', '280 cm²'],
-        correct: 2,
-        hint: 'Omotač prizme je M = O(baze) · H, gde je obim šestougla 6 · a.',
-        explanation: 'O = 6 · 4 = 24 cm, pa je M = 24 · 10 = 240 cm².'
-      },
-      {
-        id: 'g8_37', grade: 8, diff: 14, topic: 'Kombinatorika',
-        question: 'Na koliko načina se od 5 učenika može izabrati par od 2 učenika za dežurstvo?',
-        options: ['5', '10', '20', '25'],
-        correct: 1,
-        hint: 'Redosled nije bitan — koristi (5 · 4) / 2.',
-        explanation: 'Broj parova je (5 · 4) / 2 = 10.'
-      },
-      {
-        id: 'g8_38', grade: 8, diff: 15, topic: 'Sistemi i primena funkcija',
-        question: 'U kojoj tački se seku prave y = 2x + 1 i y = −x + 7?',
-        options: ['(1, 3)', '(2, 5)', '(3, 4)', '(2, 3)'],
-        correct: 1,
-        hint: 'Izjednači desne strane: 2x + 1 = −x + 7.',
-        explanation: '3x = 6 ⇒ x = 2, a y = 2 · 2 + 1 = 5. Presek je (2, 5).'
-      }
-    ];
-
-    /* ============================================================
-       1B. DYNAMIC PARAMETERIZED MATH GENERATORS (GRADES 5–8, DIFF 1–15)
-       ============================================================ */
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function pickOne(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function gcd(a, b) {
-      a = Math.abs(a); b = Math.abs(b);
-      while (b) { [a, b] = [b, a % b]; }
-      return a || 1;
-    }
-
-    function fmtNum(n) {
-      return n < 0 ? '−' + Math.abs(n) : String(n);
-    }
-
-    function makeOptions(correctStr, distractors) {
-      const seen = new Set([correctStr]);
-      const finalDistractors = [];
-      for (const d of distractors) {
-        if (!seen.has(d)) {
-          seen.add(d);
-          finalDistractors.push(d);
-          if (finalDistractors.length === 3) break;
-        }
-      }
-      let offset = 1;
-      while (finalDistractors.length < 3) {
-        const fallback = correctStr.includes('cm²')
-          ? `${parseInt(correctStr, 10) + offset * 2} cm²`
-          : correctStr.includes('cm³')
-          ? `${parseInt(correctStr, 10) + offset * 3} cm³`
-          : correctStr.includes('cm')
-          ? `${parseInt(correctStr, 10) + offset} cm`
-          : correctStr.includes('°')
-          ? `${parseInt(correctStr, 10) + offset * 5}°`
-          : `${(parseInt(correctStr.replace('−', '-'), 10) || 0) + offset}`;
-        if (!seen.has(fallback)) {
-          seen.add(fallback);
-          finalDistractors.push(fallback);
-        }
-        offset++;
-      }
-      return {
-        options: [correctStr, ...finalDistractors],
-        correct: 0
-      };
-    }
-
-    const DYNAMIC_GENERATORS = {
-      5: {
-        1: () => {
-          const a = randInt(12, 48), b = randInt(3, 9), c = randInt(2, 7);
-          const ans = a + b * c;
-          return {
-            id: `dyn_5_1_${a}_${b}_${c}`, grade: 5, diff: 1, topic: 'Redosled računskih operacija',
-            question: `Koliko iznosi ${a} + ${b} · ${c}?`,
-            ...makeOptions(String(ans), [String((a + b) * c), String(ans + c), String(ans - b)]),
-            hint: 'Množenje se uvek radi pre sabiranja.',
-            explanation: `Prvo množimo ${b} · ${c} = ${b * c}, a zatim sabiramo ${a} + ${b * c} = ${ans}.`
-          };
-        },
-        2: () => {
-          const k = randInt(11, 49);
-          const ans = k * 10;
-          return {
-            id: `dyn_5_2_${ans}`, grade: 5, diff: 2, topic: 'Deljivost brojeva',
-            question: 'Koji od sledećih brojeva je deljiv i sa 2 i sa 5?',
-            ...makeOptions(String(ans), [String(ans + 5), String(ans + 2), String(ans + 4)]),
-            hint: 'Broj je deljiv i sa 2 i sa 5 ako se završava cifrom 0.',
-            explanation: `Samo broj koji se završava cifrom 0 deljiv je i sa 2 i sa 5, a to je ${ans}.`
-          };
-        },
-        3: [() => {
-          const a = randInt(25, 75), b = randInt(30, 80);
-          const c = 180 - a - b;
-          return {
-            id: `dyn_5_3_${a}_${b}`, grade: 5, diff: 3, topic: 'Uglovi trougla',
-            question: `Dva ugla trougla iznose ${a}° i ${b}°. Koliki je treći ugao tog trougla?`,
-            ...makeOptions(`${c}°`, [`${c + 10}°`, `${c - 10}°`, `${180 - a}°`]),
-            hint: 'Zbir sva tri unutrašnja ugla u trouglu iznosi 180°.',
-            explanation: `${a}° + ${b}° = ${a + b}°, pa je treći ugao 180° − ${a + b}° = ${c}°.`
-          };
-        }, () => {
-          const x = randInt(1, 4), y = x + 2, z = x + 4;
-          return {
-            id: `dyn_5_3_skup_${x}`, grade: 5, diff: 3, topic: 'Skupovi',
-            question: `Ako je A = {${x}, ${y}, ${z}} i B = {${y}, ${z}, ${z + 2}}, koji je skup A ∩ B?`,
-            ...makeOptions(`{${y}, ${z}}`, [`{${x}, ${y}}`, `{${z}, ${z + 2}}`, `{${x}, ${y}, ${z}, ${z + 2}}`]),
-            hint: 'Presek čine zajednički elementi oba skupa.',
-            explanation: `Zajednički elementi su ${y} i ${z}, pa je A ∩ B = {${y}, ${z}}.`
-          };
-        }],
-        4: () => {
-          const a = randInt(5, 19);
-          const obim = 4 * a;
-          return {
-            id: `dyn_5_4_${a}`, grade: 5, diff: 4, topic: 'Obim kvadrata',
-            question: `Ako je obim kvadrata ${obim} cm, kolika je dužina njegove stranice?`,
-            ...makeOptions(`${a} cm`, [`${a + 2} cm`, `${a - 2 > 0 ? a - 2 : a + 3} cm`, `${obim / 2} cm`]),
-            hint: 'Kvadrat ima 4 jednake stranice, pa obim podeli sa 4.',
-            explanation: `O = 4 · a ⇒ a = ${obim} : 4 = ${a} cm.`
-          };
-        },
-        5: () => {
-          const denom = pickOne([3, 4, 5, 6]);
-          const num = randInt(2, denom - 1);
-          const mult = randInt(4, 15);
-          const whole = denom * mult;
-          const ans = num * mult;
-          return {
-            id: `dyn_5_5_${num}_${denom}_${whole}`, grade: 5, diff: 5, topic: 'Razlomci',
-            question: `Koliko iznosi ${num}/${denom} od broja ${whole}?`,
-            ...makeOptions(String(ans), [String(ans + mult), String(mult), String(ans - 2)]),
-            hint: `Podeli ${whole} sa ${denom}, pa dobijeni broj pomnoži sa ${num}.`,
-            explanation: `${whole} : ${denom} = ${mult}, a zatim ${mult} · ${num} = ${ans}.`
-          };
-        },
-        6: () => {
-          const a = randInt(2, 7), x = randInt(4, 14), b = randInt(3, 18);
-          const rhs = a * x + b;
-          return {
-            id: `dyn_5_6_${a}_${x}_${b}`, grade: 5, diff: 6, topic: 'Jednačine',
-            question: `Reši jednačinu: ${a}x + ${b} = ${rhs}.`,
-            ...makeOptions(`x = ${x}`, [`x = ${x + 1}`, `x = ${x - 1}`, `x = ${x + 2}`]),
-            hint: `Prvo oduzmi ${b} od ${rhs}, pa podeli sa ${a}.`,
-            explanation: `${a}x = ${rhs} − ${b} ⇒ ${a}x = ${a * x} ⇒ x = ${x}.`
-          };
-        },
-        7: [() => {
-          const a = randInt(1, 5), b = pickOne([2, 4, 5, 6, 8]);
-          const p = (a * 10 + 5) / 10;
-          const add = randInt(1, 4) + 0.5;
-          const ans = +(add + p * 2).toFixed(1);
-          const fmt = v => String(v).replace('.', ',');
-          return {
-            id: `dyn_5_7_${a}_${b}_${add}`, grade: 5, diff: 7, topic: 'Decimalni brojevi',
-            question: `Koliko iznosi ${fmt(add)} + ${fmt(p)} · 2?`,
-            ...makeOptions(fmt(ans), [fmt(+(ans + 1).toFixed(1)), fmt(+((add + p) * 2).toFixed(1)), fmt(+(ans - 0.5).toFixed(1))]),
-            hint: `Prvo pomnoži ${fmt(p)} sa 2, pa dodaj ${fmt(add)}.`,
-            explanation: `${fmt(p)} · 2 = ${fmt(p * 2)}, a zatim ${fmt(add)} + ${fmt(p * 2)} = ${fmt(ans)}.`
-          };
-        }, () => {
-          const m = randInt(12, 25);
-          const a = m - 4, b = m, c = m + 4;
-          return {
-            id: `dyn_5_7_avg_${m}`, grade: 5, diff: 7, topic: 'Aritmetička sredina',
-            question: `Kolika je aritmetička sredina (prosek) brojeva ${a}, ${b} i ${c}?`,
-            ...makeOptions(String(m), [String(m - 2), String(m + 2), String(m + 4)]),
-            hint: 'Saberi sva tri broja i podeli zbir sa 3.',
-            explanation: `(${a} + ${b} + ${c}) : 3 = ${3 * m} : 3 = ${m}.`
-          };
-        }],
-        8: () => {
-          const d = pickOne([4, 6, 8, 9, 12, 15]);
-          const m1 = 2, m2 = 3;
-          const a = d * m1, b = d * m2;
-          return {
-            id: `dyn_5_8_${a}_${b}`, grade: 5, diff: 8, topic: 'NZD',
-            question: `Koliki je najveći zajednički delilac (NZD) brojeva ${a} i ${b}?`,
-            ...makeOptions(String(d), [String(d / 2 === Math.floor(d / 2) ? d / 2 : d + 1), String(d * 2), String(d + 3)]),
-            hint: 'Potraži najveći broj koji bez ostatka deli oba data broja.',
-            explanation: `${a} = 2 · ${d} i ${b} = 3 · ${d}, pa je NZD(${a}, ${b}) = ${d}.`
-          };
-        },
-        9: () => {
-          const primes = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
-          const p = pickOne(primes);
-          const comps = [15, 21, 25, 27, 33, 35, 39, 45];
-          const cands = [];
-          while (cands.length < 3) {
-            const c = pickOne(comps);
-            if (!cands.includes(String(c))) cands.push(String(c));
-          }
-          return {
-            id: `dyn_5_9_${p}_${cands.join('_')}`, grade: 5, diff: 9, topic: 'Prosti brojevi',
-            question: 'Koji od sledećih brojeva je prost broj?',
-            ...makeOptions(String(p), cands),
-            hint: 'Prost broj je deljiv samo sa 1 i sa samim sobom.',
-            explanation: `Broj ${p} nema drugih delilaca osim 1 i ${p}, dok su ostali složeni brojevi.`
-          };
-        },
-        10: () => {
-          const a = randInt(6, 15), bCm = randInt(3, 9);
-          const bMm = bCm * 10;
-          const area = a * bCm;
-          return {
-            id: `dyn_5_10_${a}_${bMm}`, grade: 5, diff: 10, topic: 'Površina i merne jedinice',
-            question: `Kolika je površina pravougaonika čije su stranice ${a} cm i ${bMm} mm?`,
-            ...makeOptions(`${area} cm²`, [`${area * 10} cm²`, `${2 * (a + bCm)} cm²`, `${area + 10} cm²`]),
-            hint: `Pretvori ${bMm} mm u centimetre pre računanja površine.`,
-            explanation: `${bMm} mm = ${bCm} cm, pa je P = ${a} · ${bCm} = ${area} cm².`
-          };
-        },
-        11: () => {
-          const alpha = randInt(18, 72);
-          const comp = 90 - alpha;
-          return {
-            id: `dyn_5_11_${alpha}`, grade: 5, diff: 11, topic: 'Komplementni uglovi',
-            question: `Koliki je komplementan ugao uglu od ${alpha}°?`,
-            ...makeOptions(`${comp}°`, [`${180 - alpha}°`, `${comp + 10}°`, `${comp - 10 > 0 ? comp - 10 : comp + 5}°`]),
-            hint: 'Zbir komplementnih uglova iznosi 90°.',
-            explanation: `90° − ${alpha}° = ${comp}°.`
-          };
-        },
-        12: () => {
-          const v = pickOne([60, 70, 80, 90]);
-          const t1 = 2, d1 = v * t1, t2 = pickOne([3, 4, 5]);
-          const ans = v * t2;
-          return {
-            id: `dyn_5_12_${v}_${t2}`, grade: 5, diff: 12, topic: 'Tekstualni zadatak',
-            question: `Voz za ${t1} sata pređe ${d1} km stalnom brzinom. Koliko kilometara će preći za ${t2} sata?`,
-            ...makeOptions(`${ans} km`, [`${ans - 30} km`, `${ans + 40} km`, `${d1 + v} km`]),
-            hint: `Prvo izračunaj koliko pređe za 1 sat (${d1} : ${t1}), pa pomnoži sa ${t2}.`,
-            explanation: `Brzina je ${d1} : ${t1} = ${v} km/h. Za ${t2} sata pređe ${v} · ${t2} = ${ans} km.`
-          };
-        },
-        13: () => {
-          const pairs = [
-            { n1: 5, d1: 6, n2: 1, d2: 4, ans: '7/12', w1: '4/2', w2: '5/12', w3: '11/12', lcd: 12, m1: 10, m2: 3 },
-            { n1: 3, d1: 4, n2: 2, d2: 5, ans: '7/20', w1: '1/1', w2: '9/20', w3: '11/20', lcd: 20, m1: 15, m2: 8 },
-            { n1: 7, d1: 8, n2: 1, d2: 6, ans: '17/24', w1: '6/2', w2: '13/24', w3: '19/24', lcd: 24, m1: 21, m2: 4 },
-            { n1: 4, d1: 5, n2: 1, d2: 3, ans: '7/15', w1: '3/2', w2: '8/15', w3: '11/15', lcd: 15, m1: 12, m2: 5 }
-          ];
-          const p = pickOne(pairs);
-          return {
-            id: `dyn_5_13_${p.n1}_${p.d1}_${p.n2}_${p.d2}`, grade: 5, diff: 13, topic: 'Oduzimanje razlomaka',
-            question: `Koliko iznosi razlika ${p.n1}/${p.d1} − ${p.n2}/${p.d2}?`,
-            ...makeOptions(p.ans, [p.w1, p.w2, p.w3]),
-            hint: `Dovedi razlomke na zajednički imenilac ${p.lcd}.`,
-            explanation: `${p.n1}/${p.d1} − ${p.n2}/${p.d2} = ${p.m1}/${p.lcd} − ${p.m2}/${p.lcd} = ${p.ans}.`
-          };
-        },
-        14: () => {
-          const n = pickOne([3, 4, 5]);
-          const mult = n * 2;
-          const limit = randInt(5, 9) * 10;
-          const count = Math.floor((limit - 1) / mult);
-          return {
-            id: `dyn_5_14_${n}_${limit}`, grade: 5, diff: 14, topic: 'Deljivost',
-            question: `Koliko ima prirodnih brojeva manjih od ${limit} koji su deljivi i sa ${n} i sa 2?`,
-            ...makeOptions(String(count), [String(count - 1), String(count + 1), String(count + 2)]),
-            hint: `Brojevi deljivi i sa ${n} i sa 2 su sadržaoci broja ${mult}.`,
-            explanation: `Delimo ${limit - 1} sa ${mult} i dobijamo tačno ${count} takvih brojeva.`
-          };
-        },
-        15: () => {
-          const x = randInt(15, 35);
-          const sum = 3 * x;
-          const max = x + 1;
-          return {
-            id: `dyn_5_15_${sum}`, grade: 5, diff: 15, topic: 'Logički zadatak',
-            question: `Zbir tri uzastopna prirodna broja je ${sum}. Koji je najveći od ta tri broja?`,
-            ...makeOptions(String(max), [String(x), String(x - 1), String(max + 1)]),
-            hint: `Podeli ${sum} sa 3 da dobiješ srednji broj, pa dodaj 1.`,
-            explanation: `Srednji broj je ${sum} : 3 = ${x}, pa su brojevi ${x - 1}, ${x} i ${max}. Najveći je ${max}.`
-          };
-        }
-      },
-      6: {
-        1: () => {
-          const a = -randInt(5, 18), b = randInt(10, 28);
-          const ans = a + b;
-          return {
-            id: `dyn_6_1_${a}_${b}`, grade: 6, diff: 1, topic: 'Celi brojevi',
-            question: `Koliko iznosi (${fmtNum(a)}) + ${b}?`,
-            ...makeOptions(fmtNum(ans), [fmtNum(a - b), fmtNum(-ans), fmtNum(ans + 2)]),
-            hint: 'Sabiramo brojeve različitih znakova: oduzmi manju vrednost od veće.',
-            explanation: `${b} − ${Math.abs(a)} = ${ans}.`
-          };
-        },
-        2: () => {
-          const a = -randInt(3, 9), b = -randInt(4, 9);
-          const ans = a * b;
-          return {
-            id: `dyn_6_2_${a}_${b}`, grade: 6, diff: 2, topic: 'Množenje celih brojeva',
-            question: `Koliko iznosi (${fmtNum(a)}) · (${fmtNum(b)})?`,
-            ...makeOptions(String(ans), [fmtNum(-ans), fmtNum(a + b), String(ans + 4)]),
-            hint: 'Proizvod dva negativna broja je pozitivan.',
-            explanation: `(${fmtNum(a)}) · (${fmtNum(b)}) = +${ans}.`
-          };
-        },
-        3: () => {
-          const a = -randInt(11, 45);
-          const ans = Math.abs(a);
-          return {
-            id: `dyn_6_3_${a}`, grade: 6, diff: 3, topic: 'Apsolutna vrednost',
-            question: `Kolika je apsolutna vrednost broja ${fmtNum(a)}?`,
-            ...makeOptions(String(ans), [fmtNum(a), '0', String(ans + 1)]),
-            hint: 'Apsolutna vrednost broja je uvek nenegativna.',
-            explanation: `|${fmtNum(a)}| = ${ans}.`
-          };
-        },
-        4: [() => {
-          const a = randInt(2, 5), x = -randInt(2, 9), b = randInt(4, 15);
-          const rhs = a * x + b;
-          return {
-            id: `dyn_6_4_${a}_${x}_${b}`, grade: 6, diff: 4, topic: 'Jednačine sa celim brojevima',
-            question: `Ako je ${a}x + ${b} = ${fmtNum(rhs)}, koliko iznosi x?`,
-            ...makeOptions(fmtNum(x), [fmtNum(-x), fmtNum(x - 2), fmtNum(x + 2)]),
-            hint: `Prebaci +${b} na desnu stranu kao −${b}, pa podeli sa ${a}.`,
-            explanation: `${a}x = ${fmtNum(rhs)} − ${b} ⇒ ${a}x = ${fmtNum(a * x)} ⇒ x = ${fmtNum(x)}.`
-          };
-        }, () => {
-          const k = pickOne([2, 3, 4, 5]);
-          const small = 180 / (k + 1);
-          return {
-            id: `dyn_6_4_upor_${k}`, grade: 6, diff: 4, topic: 'Uporedni uglovi',
-            question: `Jedan od dva uporedna ugla je ${k} puta veći od drugog. Koliki je manji ugao?`,
-            ...makeOptions(`${small}°`, [`${180 - small}°`, `${small + 15}°`, `${small - 10 > 0 ? small - 10 : small + 5}°`]),
-            hint: 'Zbir uporednih uglova je 180°.',
-            explanation: `x + ${k}x = 180° ⇒ ${k + 1}x = 180° ⇒ x = ${small}°.`
-          };
-        }],
-        5: () => {
-          const a = pickOne([-2, -3, -4]);
-          const ans = a * a * a;
-          return {
-            id: `dyn_6_5_${a}`, grade: 6, diff: 5, topic: 'Stepenovanje',
-            question: `Koliko iznosi (${fmtNum(a)})³?`,
-            ...makeOptions(fmtNum(ans), [String(-ans), fmtNum(a * 3), String(a * a)]),
-            hint: 'Neparan stepen negativnog broja ostaje negativan.',
-            explanation: `(${fmtNum(a)})³ = (${fmtNum(a)}) · (${fmtNum(a)}) · (${fmtNum(a)}) = ${fmtNum(ans)}.`
-          };
-        },
-        6: () => {
-          const alpha = randInt(95, 165);
-          const sup = 180 - alpha;
-          return {
-            id: `dyn_6_6_${alpha}`, grade: 6, diff: 6, topic: 'Suplementni uglovi',
-            question: `Koliki je suplementan ugao uglu od ${alpha}°?`,
-            ...makeOptions(`${sup}°`, [`${sup + 10}°`, `${sup - 10 > 0 ? sup - 10 : sup + 5}°`, `${alpha - 90}°`]),
-            hint: 'Zbir suplementnih uglova je 180°.',
-            explanation: `180° − ${alpha}° = ${sup}°.`
-          };
-        },
-        7: () => {
-          const base = randInt(25, 70) * 2; // even
-          const top = 180 - base;
-          const bAngle = base / 2;
-          return {
-            id: `dyn_6_7_${top}`, grade: 6, diff: 7, topic: 'Jednakokraki trougao',
-            question: `Ugao pri vrhu jednakokrakog trougla je ${top}°. Koliki je ugao na osnovici?`,
-            ...makeOptions(`${bAngle}°`, [`${top}°`, `${bAngle + 10}°`, `${180 - top}°`]),
-            hint: 'Oduzmi ugao pri vrhu od 180° i podeli sa 2.',
-            explanation: `(180° − ${top}°) : 2 = ${base}° : 2 = ${bAngle}°.`
-          };
-        },
-        8: [() => {
-          const a = -randInt(10, 25), b = -randInt(4, 12), c = -randInt(2, 8);
-          const ans = a - b + c;
-          return {
-            id: `dyn_6_8_${a}_${b}_${c}`, grade: 6, diff: 8, topic: 'Celi brojevi',
-            question: `Izračunaj: ${fmtNum(a)} − (${fmtNum(b)}) + (${fmtNum(c)}).`,
-            ...makeOptions(fmtNum(ans), [fmtNum(a + b + c), fmtNum(-ans), fmtNum(ans + 4)]),
-            hint: `Oduzimanje negativnog broja −(${fmtNum(b)}) postaje +${Math.abs(b)}.`,
-            explanation: `${fmtNum(a)} + ${Math.abs(b)} − ${Math.abs(c)} = ${fmtNum(ans)}.`
-          };
-        }, () => {
-          const a = randInt(2, 5), lim = randInt(3, 9), b = randInt(2, 10);
-          const rhs = a * lim + b;
-          return {
-            id: `dyn_6_8_nej_${a}_${lim}_${b}`, grade: 6, diff: 8, topic: 'Nejednačine',
-            question: `Koje je rešenje nejednačine ${a}x + ${b} ≤ ${rhs}?`,
-            ...makeOptions(`x ≤ ${lim}`, [`x ≥ ${lim}`, `x ≤ ${lim + 2}`, `x < ${lim - 1}`]),
-            hint: `Prebaci +${b} na desnu stranu i podeli sa ${a}.`,
-            explanation: `${a}x ≤ ${rhs - b} ⇒ x ≤ ${lim}.`
-          };
-        }],
-        9: () => {
-          const ratios = [[1, 2, 3], [2, 3, 4], [1, 3, 5], [2, 3, 5]];
-          const r = pickOne(ratios);
-          const sumR = r[0] + r[1] + r[2];
-          const k = 180 / sumR;
-          const maxAngle = r[2] * k;
-          return {
-            id: `dyn_6_9_${r.join('_')}`, grade: 6, diff: 9, topic: 'Razmera uglova',
-            question: `Uglovi trougla su u razmeri ${r[0]} : ${r[1]} : ${r[2]}. Koliki je najveći ugao?`,
-            ...makeOptions(`${maxAngle}°`, [`${r[1] * k}°`, `${r[0] * k}°`, `${maxAngle + 15}°`]),
-            hint: `Saberi delove (${sumR}) i podeli 180° sa tim zbirom.`,
-            explanation: `${sumR}k = 180° ⇒ k = ${k}°. Najveći ugao je ${r[2]} · ${k}° = ${maxAngle}°.`
-          };
-        },
-        10: () => {
-          const b = randInt(2, 6), k = randInt(3, 8), a = b * k, c = randInt(3, 9);
-          const x = c * k;
-          return {
-            id: `dyn_6_10_${a}_${b}_${c}`, grade: 6, diff: 10, topic: 'Proporcija',
-            question: `Reši proporciju: x : ${a} = ${c} : ${b}.`,
-            ...makeOptions(`x = ${x}`, [`x = ${x + 3}`, `x = ${x - 2}`, `x = ${b * c}`]),
-            hint: `Primenimo pravilo proporcije: ${b} · x = ${a} · ${c}.`,
-            explanation: `${b}x = ${a * c} ⇒ x = ${a * c} : ${b} = ${x}.`
-          };
-        },
-        11: () => {
-          const a = randInt(4, 11) * 2, h = randInt(5, 13);
-          const p = (a * h) / 2;
-          return {
-            id: `dyn_6_11_${a}_${h}`, grade: 6, diff: 11, topic: 'Površina trougla',
-            question: `Kolika je površina trougla čija je osnovica ${a} cm, a visina ${h} cm?`,
-            ...makeOptions(`${p} cm²`, [`${a * h} cm²`, `${p + 6} cm²`, `${2 * (a + h)} cm²`]),
-            hint: 'Površina trougla je (osnovica · visina) : 2.',
-            explanation: `P = (${a} · ${h}) / 2 = ${p} cm².`
-          };
-        },
-        12: () => {
-          const configs = [
-            { r1: 6, d1: 10, r2: 4, d2: 15 },
-            { r1: 8, d1: 9, r2: 6, d2: 12 },
-            { r1: 5, d1: 12, r2: 3, d2: 20 },
-            { r1: 9, d1: 8, r2: 6, d2: 12 }
-          ];
-          const c = pickOne(configs);
-          return {
-            id: `dyn_6_12_${c.r1}_${c.d1}_${c.r2}`, grade: 6, diff: 12, topic: 'Obrnuta proporcionalnost',
-            question: `Ako ${c.r1} radnika završi posao za ${c.d1} dana, za koliko dana će isti posao završiti ${c.r2} radnika?`,
-            ...makeOptions(`${c.d2} dana`, [`${c.d1} dana`, `${c.d2 - 3} dana`, `${c.d2 + 4} dana`]),
-            hint: 'Manje radnika znači više dana — koristi obrnutu proporcionalnost.',
-            explanation: `Ukupan rad je ${c.r1} · ${c.d1} = ${c.r1 * c.d1}. Za ${c.r2} radnika treba ${c.r1 * c.d1} : ${c.r2} = ${c.d2} dana.`
-          };
-        },
-        13: () => {
-          const sets = [
-            { q: '(−3/4) : (9/8)', ans: '−2/3', w: ['−3/2', '−27/32', '2/3'], exp: '(−3/4) · (8/9) = −24/36 = −2/3.' },
-            { q: '(−5/6) : (10/9)', ans: '−3/4', w: ['−4/3', '−50/54', '3/4'], exp: '(−5/6) · (9/10) = −45/60 = −3/4.' },
-            { q: '(−4/5) : (8/15)', ans: '−3/2', w: ['−2/3', '−32/75', '3/2'], exp: '(−4/5) · (15/8) = −60/40 = −3/2.' }
-          ];
-          const s = pickOne(sets);
-          return {
-            id: `dyn_6_13_${s.ans}`, grade: 6, diff: 13, topic: 'Deljenje racionalnih brojeva',
-            question: `Koliko iznosi ${s.q}?`,
-            ...makeOptions(s.ans, s.w),
-            hint: 'Deljenje razlomkom zameni množenjem njegovom recipročnom vrednošću.',
-            explanation: s.exp
-          };
-        },
-        14: () => {
-          const a = randInt(6, 15) + 0.5;
-          const obim = 4 * a;
-          const fmt = v => String(v).replace('.', ',');
-          return {
-            id: `dyn_6_14_${a}`, grade: 6, diff: 14, topic: 'Obim romba',
-            question: `Koliki je obim romba čija je stranica ${fmt(a)} cm?`,
-            ...makeOptions(`${fmt(obim)} cm`, [`${fmt(2 * a)} cm`, `${fmt(3 * a)} cm`, `${fmt(obim + 4)} cm`]),
-            hint: 'Sve 4 stranice romba su jednake dužine.',
-            explanation: `O = 4 · ${fmt(a)} = ${fmt(obim)} cm.`
-          };
-        },
-        15: () => {
-          const a = randInt(8, 16), b = randInt(4, 10);
-          const sum = (a + b) % 2 === 0 ? a + b : a + b + 1;
-          const bAdj = sum - a;
-          const h = randInt(4, 9);
-          const area = (sum / 2) * h;
-          return {
-            id: `dyn_6_15_${a}_${bAdj}_${h}`, grade: 6, diff: 15, topic: 'Površina trapeza',
-            question: `Kolika je površina trapeza čije su osnovice ${a} cm i ${bAdj} cm, a visina ${h} cm?`,
-            ...makeOptions(`${area} cm²`, [`${area * 2} cm²`, `${area + 8} cm²`, `${a * h} cm²`]),
-            hint: 'Formula je P = ((a + b) / 2) · h.',
-            explanation: `P = ((${a} + ${bAdj}) / 2) · ${h} = ${sum / 2} · ${h} = ${area} cm².`
-          };
-        }
-      },
-      7: {
-        1: () => {
-          const n = randInt(8, 18);
-          return {
-            id: `dyn_7_1_${n}`, grade: 7, diff: 1, topic: 'Kvadratni koren',
-            question: `Koliko iznosi √${n * n}?`,
-            ...makeOptions(String(n), [String(n - 1), String(n + 1), String(n + 2)]),
-            hint: `Koji pozitivan broj pomnožen samim sobom daje ${n * n}?`,
-            explanation: `${n} · ${n} = ${n * n}, pa je √${n * n} = ${n}.`
-          };
-        },
-        2: () => {
-          const pct = pickOne([10, 20, 25, 50]);
-          const base = randInt(4, 18) * 20;
-          const ans = (pct * base) / 100;
-          return {
-            id: `dyn_7_2_${pct}_${base}`, grade: 7, diff: 2, topic: 'Procenti',
-            question: `Koliko iznosi ${pct}% od broja ${base}?`,
-            ...makeOptions(String(ans), [String(ans + 10), String(ans - 5), String(base / 10 === ans ? ans * 2 : base / 10)]),
-            hint: `${pct}% znači ${pct}/100 od broja ${base}.`,
-            explanation: `(${pct} / 100) · ${base} = ${ans}.`
-          };
-        },
-        3: () => {
-          const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]];
-          const [a, b, c] = pickOne(triples);
-          return {
-            id: `dyn_7_3_${a}_${b}`, grade: 7, diff: 3, topic: 'Pitagorina teorema',
-            question: `Katete pravouglog trougla su ${a} cm i ${b} cm. Kolika je hipotenuza?`,
-            ...makeOptions(`${c} cm`, [`${c - 2} cm`, `${c + 2} cm`, `${a + b} cm`]),
-            hint: 'Primenimo Pitagorinu teoremu: c² = a² + b².',
-            explanation: `c = √(${a}² + ${b}²) = √(${a * a + b * b}) = ${c} cm.`
-          };
-        },
-        4: () => {
-          const k = randInt(2, 5), m = randInt(2, 6), n = randInt(1, 5);
-          const coef = k * 2 - n;
-          const cnst = k * m;
-          return {
-            id: `dyn_7_4_${k}_${m}_${n}`, grade: 7, diff: 4, topic: 'Polinomi',
-            question: `Pojednostavi izraz: ${k}(2x − ${m}) − ${n}x.`,
-            ...makeOptions(`${coef}x − ${cnst}`, [`${coef}x + ${cnst}`, `${k * 2 + n}x − ${cnst}`, `${coef}x − ${m}`]),
-            hint: `Pomnoži brojem ${k} oba člana u zagradi, pa oduzmi ${n}x.`,
-            explanation: `${k * 2}x − ${cnst} − ${n}x = ${coef}x − ${cnst}.`
-          };
-        },
-        5: () => {
-          const b = randInt(2, 8);
-          return {
-            id: `dyn_7_5_${b}`, grade: 7, diff: 5, topic: 'Kvadrat binoma',
-            question: `Koliko iznosi (x + ${b})²?`,
-            ...makeOptions(`x² + ${2 * b}x + ${b * b}`, [`x² + ${b * b}`, `x² + ${b}x + ${b * b}`, `x² + ${2 * b}x + ${2 * b}`]),
-            hint: 'Koristi formulu (a + b)² = a² + 2ab + b².',
-            explanation: `(x + ${b})² = x² + 2 · x · ${b} + ${b}² = x² + ${2 * b}x + ${b * b}.`
-          };
-        },
-        6: [() => {
-          const r = randInt(3, 14);
-          return {
-            id: `dyn_7_6_${r}`, grade: 7, diff: 6, topic: 'Obim kruga',
-            question: `Koliki je obim kruga poluprečnika r = ${r} cm?`,
-            ...makeOptions(`${2 * r}π cm`, [`${r}π cm`, `${r * r}π cm`, `${4 * r}π cm`]),
-            hint: 'Obim kruga je O = 2 · r · π.',
-            explanation: `O = 2 · ${r} · π = ${2 * r}π cm.`
-          };
-        }, () => {
-          const per = randInt(22, 68);
-          const cen = 2 * per;
-          return {
-            id: `dyn_7_6_ugao_${per}`, grade: 7, diff: 6, topic: 'Centralni i periferijski ugao',
-            question: `Periferijski ugao kruga iznosi ${per}°. Koliki je odgovarajući centralni ugao nad istim lukom?`,
-            ...makeOptions(`${cen}°`, [`${per}°`, `${per / 2 === Math.floor(per / 2) ? per / 2 : per + 10}°`, `${cen + 20}°`]),
-            hint: 'Centralni ugao je duplo veći od periferijskog nad istim lukom.',
-            explanation: `α = 2 · ${per}° = ${cen}°.`
-          };
-        }],
-        7: () => {
-          const configs = [
-            { a: 50, b: 18, ans: '2√2', w: ['√32', '3√2', '4√2'], exp: '5√2 − 3√2 = 2√2.' },
-            { a: 75, b: 12, ans: '3√3', w: ['√63', '2√3', '5√3'], exp: '5√3 − 2√3 = 3√3.' },
-            { a: 98, b: 32, ans: '3√2', w: ['√66', '2√2', '4√2'], exp: '7√2 − 4√2 = 3√2.' }
-          ];
-          const c = pickOne(configs);
-          return {
-            id: `dyn_7_7_${c.a}_${c.b}`, grade: 7, diff: 7, topic: 'Koreni',
-            question: `Koliko iznosi √${c.a} − √${c.b}?`,
-            ...makeOptions(c.ans, c.w),
-            hint: 'Izvuci kvadratne činioce ispred korena pre oduzimanja.',
-            explanation: `√${c.a} − √${c.b} = ${c.exp}`
-          };
-        },
-        8: () => {
-          const price = pickOne([4000, 5000, 6000, 8000, 10000]);
-          const pct = pickOne([10, 15, 20, 25]);
-          const newPrice = price - (price * pct) / 100;
-          const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-          return {
-            id: `dyn_7_8_${price}_${pct}`, grade: 7, diff: 8, topic: 'Procentni račun',
-            question: `Cena ranca od ${fmt(price)} RSD snižena je za ${pct}%. Kolika je nova cena?`,
-            ...makeOptions(`${fmt(newPrice)} RSD`, [`${fmt(newPrice - 200)} RSD`, `${fmt(newPrice + 300)} RSD`, `${fmt(price - pct * 10)} RSD`]),
-            hint: `Izračunaj ${pct}% od ${fmt(price)}, pa oduzmi od početne cene.`,
-            explanation: `Popust je ${fmt((price * pct) / 100)} RSD, pa je nova cena ${fmt(newPrice)} RSD.`
-          };
-        },
-        9: () => {
-          const n = pickOne([5, 6, 8, 9, 10]);
-          const sum = (n - 2) * 180;
-          return {
-            id: `dyn_7_9_${n}`, grade: 7, diff: 9, topic: 'Mnogougao',
-            question: `Koliki je zbir unutrašnjih uglova pravilnog ${n}-ougla?`,
-            ...makeOptions(`${sum}°`, [`${sum - 180}°`, `${sum + 180}°`, `${n * 180}°`]),
-            hint: 'Formula za zbir unutrašnjih uglova je (n − 2) · 180°.',
-            explanation: `(${n} − 2) · 180° = ${n - 2} · 180° = ${sum}°.`
-          };
-        },
-        10: [() => {
-          const b = randInt(3, 12);
-          return {
-            id: `dyn_7_10_${b}`, grade: 7, diff: 10, topic: 'Razlika kvadrata',
-            question: `Rastavi na činioce izraz: x² − ${b * b}.`,
-            ...makeOptions(`(x − ${b})(x + ${b})`, [`(x − ${b})²`, `(x + ${b})²`, `(x − ${b * b})(x + 1)`]),
-            hint: 'Primenimo razliku kvadrata: a² − b² = (a − b)(a + b).',
-            explanation: `x² − ${b}² = (x − ${b})(x + ${b}).`
-          };
-        }, () => {
-          const k = randInt(2, 4), ad = randInt(3, 7), db = k * ad, ae = randInt(4, 9);
-          const ec = k * ae;
-          return {
-            id: `dyn_7_10_tales_${ad}_${k}_${ae}`, grade: 7, diff: 10, topic: 'Talesova teorema',
-            question: `Prava paralelna stranici BC trougla ABC seče AB u D i AC u E. Ako je AD = ${ad}, DB = ${db} i AE = ${ae}, koliko je EC?`,
-            ...makeOptions(String(ec), [String(ec + 2), String(ec - 2), String(db + ae)]),
-            hint: 'Primenimo Talesovu teoremu: AD : DB = AE : EC.',
-            explanation: `${ad} : ${db} = ${ae} : EC ⇒ EC = ${ae} · ${k} = ${ec}.`
-          };
-        }],
-        11: () => {
-          const a = randInt(4, 15);
-          return {
-            id: `dyn_7_11_${a}`, grade: 7, diff: 11, topic: 'Dijagonala kvadrata',
-            question: `Kolika je dužina dijagonale kvadrata čija je stranica ${a} cm?`,
-            ...makeOptions(`${a}√2 cm`, [`${a}√3 cm`, `${2 * a} cm`, `${a} cm`]),
-            hint: 'Dijagonala kvadrata je d = a√2.',
-            explanation: `d = √(${a}² + ${a}²) = ${a}√2 cm.`
-          };
-        },
-        12: () => {
-          const r = randInt(4, 11);
-          const d = 2 * r;
-          return {
-            id: `dyn_7_12_${d}`, grade: 7, diff: 12, topic: 'Površina kruga',
-            question: `Kolika je površina kruga čiji je prečnik ${d} cm?`,
-            ...makeOptions(`${r * r}π cm²`, [`${d * d}π cm²`, `${2 * r}π cm²`, `${r * 2}π cm²`]),
-            hint: `Poluprečnik je polovina prečnika (r = ${r} cm), pa koristi P = r²π.`,
-            explanation: `r = ${d} : 2 = ${r} cm, pa je P = ${r}²π = ${r * r}π cm².`
-          };
-        },
-        13: () => {
-          const d = randInt(3, 8), s = randInt(7, 15);
-          const ans = d * s;
-          return {
-            id: `dyn_7_13_${d}_${s}`, grade: 7, diff: 13, topic: 'Algebarski izrazi',
-            question: `Ako je a − b = ${d} i a + b = ${s}, koliko iznosi a² − b²?`,
-            ...makeOptions(String(ans), [String(d + s), String(ans + 6), String(s * s - d * d)]),
-            hint: 'Iskoristi formulu a² − b² = (a − b)(a + b).',
-            explanation: `a² − b² = ${d} · ${s} = ${ans}.`
-          };
-        },
-        14: () => {
-          const k = randInt(2, 7), a = 2 * k;
-          return {
-            id: `dyn_7_14_${a}`, grade: 7, diff: 14, topic: 'Jednakostranični trougao',
-            question: `Kolika je visina jednakostraničnog trougla čija je stranica ${a} cm?`,
-            ...makeOptions(`${k}√3 cm`, [`${k}√2 cm`, `${a}√3 cm`, `${k} cm`]),
-            hint: 'Formula je h = (a√3) / 2.',
-            explanation: `h = (${a}√3) / 2 = ${k}√3 cm.`
-          };
-        },
-        15: () => {
-          const n = pickOne([6, 7, 8, 9, 10]);
-          const d = (n * (n - 3)) / 2;
-          return {
-            id: `dyn_7_15_${n}`, grade: 7, diff: 15, topic: 'Dijagonale mnogougla',
-            question: `Koliko ukupno dijagonala ima pravilan ${n}-ougao?`,
-            ...makeOptions(String(d), [String(d - 3), String(d + 4), String(n * (n - 3))]),
-            hint: 'Formula za broj dijagonala je Dn = n(n − 3) / 2.',
-            explanation: `D = ${n} · (${n} − 3) / 2 = ${d}.`
-          };
-        }
-      },
-      8: {
-        1: () => {
-          const k = randInt(2, 5), n = randInt(1, 7), x = randInt(1, 5);
-          const y = k * x - n;
-          return {
-            id: `dyn_8_1_${k}_${n}_${x}`, grade: 8, diff: 1, topic: 'Linearna funkcija',
-            question: `Koja tačka pripada grafiku funkcije y = ${k}x − ${n}?`,
-            ...makeOptions(`(${x}, ${y})`, [`(${x}, ${y + 2})`, `(${x + 1}, ${y})`, `(${x}, ${k * x + n})`]),
-            hint: 'Uvrsti x-koordinatu u formulu i proveri da li dobijaš y-koordinatu.',
-            explanation: `Za x = ${x} je y = ${k} · ${x} − ${n} = ${y}, pa tačka (${x}, ${y}) pripada grafiku.`
-          };
-        },
-        2: () => {
-          const a = randInt(3, 8);
-          return {
-            id: `dyn_8_2_${a}`, grade: 8, diff: 2, topic: 'Kocka',
-            question: `Kolika je zapremina kocke čija je ivica ${a} cm?`,
-            ...makeOptions(`${a * a * a} cm³`, [`${6 * a * a} cm³`, `${a * a} cm³`, `${12 * a} cm³`]),
-            hint: 'Zapremina kocke je V = a³.',
-            explanation: `V = ${a}³ = ${a * a * a} cm³.`
-          };
-        },
-        3: () => {
-          const k = pickOne([-5, -4, -3, -2, 2, 3, 4, 5]);
-          const n = randInt(1, 9);
-          return {
-            id: `dyn_8_3_${k}_${n}`, grade: 8, diff: 3, topic: 'Koeficijent pravca',
-            question: `Koliki je koeficijent pravca prave y = ${fmtNum(k)}x + ${n}?`,
-            ...makeOptions(fmtNum(k), [String(n), fmtNum(-k), fmtNum(-n)]),
-            hint: 'U jednačini y = kx + n, koeficijent pravca k je broj uz x.',
-            explanation: `Broj koji množi x je ${fmtNum(k)}, pa je k = ${fmtNum(k)}.`
-          };
-        },
-        4: () => {
-          const x = randInt(3, 9), y = randInt(1, x - 1);
-          const s = x + y, d = x - y;
-          return {
-            id: `dyn_8_4_${x}_${y}`, grade: 8, diff: 4, topic: 'Sistemi jednačina',
-            question: `Koje je rešenje sistema: x + y = ${s} i x − y = ${d}?`,
-            ...makeOptions(`x = ${x}, y = ${y}`, [`x = ${y}, y = ${x}`, `x = ${x + 1}, y = ${y - 1}`, `x = ${x - 1}, y = ${y + 1}`]),
-            hint: 'Saberi obe jednačine da dobiješ 2x.',
-            explanation: `2x = ${s + d} ⇒ x = ${x}, pa je y = ${s} − ${x} = ${y}.`
-          };
-        },
-        5: () => {
-          const a = randInt(3, 9);
-          return {
-            id: `dyn_8_5_${a}`, grade: 8, diff: 5, topic: 'Površina kocke',
-            question: `Kolika je površina kocke čija je ivica ${a} cm?`,
-            ...makeOptions(`${6 * a * a} cm²`, [`${a * a * a} cm²`, `${4 * a * a} cm²`, `${6 * a} cm²`]),
-            hint: 'Kocka ima 6 jednakih strana: P = 6 · a².',
-            explanation: `P = 6 · ${a}² = 6 · ${a * a} = ${6 * a * a} cm².`
-          };
-        },
-        6: [() => {
-          const k = randInt(2, 6), x0 = randInt(2, 7);
-          const n = k * x0;
-          return {
-            id: `dyn_8_6_${k}_${x0}`, grade: 8, diff: 6, topic: 'Nula funkcije',
-            question: `U kojoj tački grafik funkcije y = ${k}x − ${n} seče x-osu?`,
-            ...makeOptions(`(${x0}, 0)`, [`(0, −${n})`, `(−${x0}, 0)`, `(${n}, 0)`]),
-            hint: 'Na x-osi je y = 0, pa reši jednačinu.',
-            explanation: `${k}x − ${n} = 0 ⇒ x = ${x0}, dakle (${x0}, 0).`
-          };
-        }, () => {
-          const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13]];
-          const [dx, dy, d] = pickOne(triples);
-          const x1 = randInt(1, 5), y1 = randInt(1, 5);
-          return {
-            id: `dyn_8_6_dist_${x1}_${y1}_${dx}_${dy}`, grade: 8, diff: 6, topic: 'Rastojanje dve tačke',
-            question: `Koliko je rastojanje između tačaka A(${x1}, ${y1}) i B(${x1 + dx}, ${y1 + dy})?`,
-            ...makeOptions(String(d), [String(dx + dy), String(d + 2), String(d - 1)]),
-            hint: 'd = √((x₂ − x₁)² + (y₂ − y₁)²).',
-            explanation: `d = √(${dx}² + ${dy}²) = √${d * d} = ${d}.`
-          };
-        }],
-        7: () => {
-          const k = randInt(2, 5);
-          return {
-            id: `dyn_8_7_${k}`, grade: 8, diff: 7, topic: 'Sličnost trouglova',
-            question: `Dva trougla su slična sa koeficijentom sličnosti k = ${k}. U kom odnosu su njihove površine?`,
-            ...makeOptions(`${k * k} : 1`, [`${k} : 1`, `${2 * k} : 1`, `${k * k * k} : 1`]),
-            hint: 'Odnos površina sličnih figura jednak je kvadratu koeficijenta sličnosti (k²).',
-            explanation: `P₁ : P₂ = k² = ${k}² = ${k * k} : 1.`
-          };
-        },
-        8: () => {
-          const r = randInt(2, 6), h = randInt(4, 10);
-          const v = r * r * h;
-          return {
-            id: `dyn_8_8_${r}_${h}`, grade: 8, diff: 8, topic: 'Valjak',
-            question: `Kolika je zapremina valjka poluprečnika ${r} cm i visine ${h} cm?`,
-            ...makeOptions(`${v}π cm³`, [`${2 * r * h}π cm³`, `${r * h}π cm³`, `${v * 2}π cm³`]),
-            hint: 'Formula za zapreminu valjka je V = r² · π · H.',
-            explanation: `V = ${r}² · π · ${h} = ${v}π cm³.`
-          };
-        },
-        9: () => {
-          const configs = [
-            { a: 3, b: 4, c: 12, D: 13 },
-            { a: 2, b: 3, c: 6, D: 7 },
-            { a: 4, b: 4, c: 7, D: 9 },
-            { a: 6, b: 6, c: 7, D: 11 }
-          ];
-          const q = pickOne(configs);
-          return {
-            id: `dyn_8_9_${q.a}_${q.b}_${q.c}`, grade: 8, diff: 9, topic: 'Kvadar',
-            question: `Kolika je prostorna dijagonala kvadra ivica ${q.a} cm, ${q.b} cm i ${q.c} cm?`,
-            ...makeOptions(`${q.D} cm`, [`${q.D + 2} cm`, `${q.D - 1} cm`, `${q.a + q.b + q.c} cm`]),
-            hint: 'D = √(a² + b² + c²).',
-            explanation: `D = √(${q.a}² + ${q.b}² + ${q.c}²) = √${q.D * q.D} = ${q.D} cm.`
-          };
-        },
-        10: [() => {
-          const a = pickOne([3, 6, 9]), h = randInt(4, 10);
-          const v = (a * a * h) / 3;
-          return {
-            id: `dyn_8_10_${a}_${h}`, grade: 8, diff: 10, topic: 'Piramida',
-            question: `Kolika je zapremina pravilne četvorostrane piramide osnovne ivice ${a} cm i visine ${h} cm?`,
-            ...makeOptions(`${v} cm³`, [`${v * 3} cm³`, `${v + 12} cm³`, `${a * h} cm³`]),
-            hint: 'V = (B · H) / 3, gde je B = a².',
-            explanation: `B = ${a * a} cm², pa je V = (${a * a} · ${h}) / 3 = ${v} cm³.`
-          };
-        }, () => {
-          const a = randInt(2, 5), k = randInt(3, 8);
-          const ans = k + 1;
-          return {
-            id: `dyn_8_10_nej_${a}_${k}`, grade: 8, diff: 10, topic: 'Linearne nejednačine',
-            question: `Koji je najmanji ceo broj koji zadovoljava nejednačinu ${a}(x − 1) > ${a * (k - 1)}?`,
-            ...makeOptions(String(ans), [String(k), String(ans + 1), String(k - 1)]),
-            hint: `Podeli obe strane sa ${a}, pa dodaj 1.`,
-            explanation: `x − 1 > ${k - 1} ⇒ x > ${k}. Najmanji ceo broj veći od ${k} je ${ans}.`
-          };
-        }],
-        11: () => {
-          const k = pickOne([-4, -3, 2, 3, 4, 6]);
-          const n = randInt(2, 9);
-          return {
-            id: `dyn_8_11_${k}_${n}`, grade: 8, diff: 11, topic: 'Paralelne prave',
-            question: `Za koje k je prava y = kx + ${n} paralelna pravoj y = ${fmtNum(k)}x − 5?`,
-            ...makeOptions(`k = ${fmtNum(k)}`, [`k = ${fmtNum(-k)}`, `k = ${n}`, `k = −5`]),
-            hint: 'Paralelne prave imaju isti koeficijent pravca.',
-            explanation: `Prave su paralelne kada su im nagibi jednaki, dakle k = ${fmtNum(k)}.`
-          };
-        },
-        12: () => {
-          const r = randInt(2, 7);
-          return {
-            id: `dyn_8_12_${r}`, grade: 8, diff: 12, topic: 'Lopta',
-            question: `Kolika je površina lopte poluprečnika ${r} cm?`,
-            ...makeOptions(`${4 * r * r}π cm²`, [`${r * r}π cm²`, `${2 * r * r}π cm²`, `${4 * r}π cm²`]),
-            hint: 'Površina lopte je P = 4 · r² · π.',
-            explanation: `P = 4 · ${r}² · π = ${4 * r * r}π cm².`
-          };
-        },
-        13: () => {
-          const triples = [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17]];
-          const [r, h, s] = pickOne(triples);
-          return {
-            id: `dyn_8_13_${r}_${s}`, grade: 8, diff: 13, topic: 'Kupa',
-            question: `Izvodnica kupe je ${s} cm, a poluprečnik osnove ${r} cm. Kolika je visina kupe?`,
-            ...makeOptions(`${h} cm`, [`${s - r} cm`, `${h + 2} cm`, `${h - 1} cm`]),
-            hint: 'Primenimo Pitagorinu teoremu: H = √(s² − r²).',
-            explanation: `H = √(${s}² − ${r}²) = √${h * h} = ${h} cm.`
-          };
-        },
-        14: () => {
-          const r = pickOne([3, 6, 9]), h = randInt(5, 11);
-          const v = (r * r * h) / 3;
-          return {
-            id: `dyn_8_14_${r}_${h}`, grade: 8, diff: 14, topic: 'Zapremina kupe',
-            question: `Kolika je zapremina kupe poluprečnika ${r} cm i visine ${h} cm?`,
-            ...makeOptions(`${v}π cm³`, [`${v * 3}π cm³`, `${r * h}π cm³`, `${v + 15}π cm³`]),
-            hint: 'V = (r² · π · H) / 3.',
-            explanation: `V = (${r}² · π · ${h}) / 3 = ${v}π cm³.`
-          };
-        },
-        15: () => {
-          const k = randInt(2, 5), n = randInt(1, 6);
-          const x1 = 1, y1 = k * x1 - n;
-          const x2 = 3, y2 = k * x2 - n;
-          return {
-            id: `dyn_8_15_${k}_${n}`, grade: 8, diff: 15, topic: 'Jednačina prave',
-            question: `Prava prolazi kroz tačke A(${x1}, ${fmtNum(y1)}) i B(${x2}, ${fmtNum(y2)}). Koja je njena jednačina?`,
-            ...makeOptions(`y = ${k}x − ${n}`, [`y = ${k}x + ${n}`, `y = ${k + 1}x − ${n}`, `y = ${k - 1}x + ${n}`]),
-            hint: `Nagib je k = (${fmtNum(y2)} − (${fmtNum(y1)})) / (${x2} − ${x1}).`,
-            explanation: `k = ${(y2 - y1) / (x2 - x1)}. Uvrštavanjem A(${x1}, ${fmtNum(y1)}) dobijamo n = −${n}, pa je y = ${k}x − ${n}.`
-          };
-        }
-      }
-    };
-
-    /* ============================================================
-       2. SYNTHESIZED WEB AUDIO ENGINE (NO EXTERNAL AUDIO FILES)
-       ============================================================ */
-    const SoundFX = (() => {
-      let ctx = null;
-      let muted = false;
-
-      function ensureCtx() {
-        if (muted) return null;
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        return ctx;
-      }
-
-      function tone(freq, duration, type = 'sine', vol = 0.12, delay = 0) {
-        const c = ensureCtx();
-        if (!c) return;
-        const now = c.currentTime + delay;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.03);
-      }
-
-      return {
-        isMuted: () => muted,
-        toggleMute() {
-          muted = !muted;
-          return muted;
-        },
-        select() {
-          tone(440, 0.12, 'triangle', 0.11);
-        },
-        lock() {
-          tone(220, 0.35, 'sawtooth', 0.08, 0);
-          tone(330, 0.45, 'triangle', 0.10, 0.12);
-        },
-        correct() {
-          tone(523.25, 0.16, 'triangle', 0.14, 0);
-          tone(659.25, 0.16, 'triangle', 0.14, 0.11);
-          tone(783.99, 0.32, 'triangle', 0.16, 0.22);
-        },
-        wrong() {
-          tone(220, 0.28, 'sawtooth', 0.12, 0);
-          tone(165, 0.5, 'sawtooth', 0.14, 0.18);
-        },
-        lifeline() {
-          tone(587.33, 0.1, 'sine', 0.12, 0);
-          tone(880, 0.22, 'sine', 0.12, 0.08);
-        },
-        victory() {
-          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-          notes.forEach((n, i) => tone(n, i === 5 ? 0.6 : 0.18, 'triangle', 0.16, i * 0.13));
-        }
-      };
-    })();
-
-    /* ============================================================
-       3. APP STATE & HELPERS
-       ============================================================ */
-    const state = {
-      screen: 'start', // 'start' | 'game' | 'end'
-      selectedGrade: 'mixed',
-      timerEnabled: true,
-      explainEnabled: true,
-      questions: [],
-      currentIndex: 0,
-      selectedOption: null,
-      phase: 'answering', // 'answering' | 'confirming' | 'locking' | 'revealed'
-      eliminated: new Set(),
-      lifelines: { '5050': false, audience: false, phone: false },
-      timerId: null,
-      timeLeft: 45,
-      bestScore: 0,
-      seenIds: new Set(),
-      lastGameIds: new Set(),
-      swapCount: 0
-    };
-
-    function formatPrize(amount, compact = false) {
-      const num = amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      return num + (compact ? ' Mat. din.' : ' Matematičkih dinara');
-    }
-
-    function loadBestScore() {
-      try {
-        const saved = localStorage.getItem('matematicki_milioner_best');
-        state.bestScore = saved ? parseInt(saved, 10) || 0 : 0;
-      } catch (e) {
-        state.bestScore = 0;
-      }
-      document.getElementById('best-score-val').textContent = formatPrize(state.bestScore);
-    }
-
-    function saveBestScore(prize) {
-      if (prize > state.bestScore) {
-        state.bestScore = prize;
-        try {
-          localStorage.setItem('matematicki_milioner_best', String(prize));
-        } catch (e) {}
-      }
-      document.getElementById('best-score-val').textContent = formatPrize(state.bestScore);
-    }
-
-    function loadSeenIds() {
-      try {
-        const raw = localStorage.getItem('matematicki_milioner_seen');
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) state.seenIds = new Set(arr);
-        }
-      } catch (e) {}
-    }
-
-    function saveSeenIds() {
-      try {
-        localStorage.setItem('matematicki_milioner_seen', JSON.stringify(Array.from(state.seenIds)));
-      } catch (e) {}
-    }
-
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function shuffleQuestionOptions(q) {
-      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
-      const shuffled = shuffleArray(indexed);
-      return {
-        ...q,
-        options: shuffled.map(item => item.text),
-        correct: shuffled.findIndex(item => item.isCorrect)
-      };
-    }
-
-    function pickCandidate(pool, usedInThisGame) {
-      const available = pool.filter(q => !usedInThisGame.has(q.id));
-      const unseen = available.filter(q => !state.seenIds.has(q.id) && !state.lastGameIds.has(q.id));
-      if (unseen.length > 0) return shuffleArray(unseen)[0];
-      const notInLastGame = available.filter(q => !state.lastGameIds.has(q.id));
-      if (notInLastGame.length > 0) return shuffleArray(notInLastGame)[0];
-      return available.length > 0 ? shuffleArray(available)[0] : null;
-    }
-
-    function generateDynamicQuestion(allowedGrades, level, usedInThisGame) {
-      const grades = shuffleArray(allowedGrades);
-      for (const g of grades) {
-        const entry = DYNAMIC_GENERATORS[g] && DYNAMIC_GENERATORS[g][level];
-        if (!entry) continue;
-        const gens = Array.isArray(entry) ? entry : [entry];
-        const gen = pickOne(gens);
-        for (let attempt = 0; attempt < 12; attempt++) {
-          const q = gen();
-          if (!usedInThisGame.has(q.id) && !state.lastGameIds.has(q.id) && !state.seenIds.has(q.id)) {
-            return q;
-          }
-        }
-        // Fallback if random collision happened
-        const q = gen();
-        if (!usedInThisGame.has(q.id) && !state.lastGameIds.has(q.id)) return q;
-      }
-      return null;
-    }
-
-    function buildQuestionSet(grade) {
-      const usedInThisGame = new Set();
-      const chosen = [];
-
-      // Strict progression from easiest (level 1) to hardest (level 15)
-      const mixedPools = [
-        [5, 6], [5, 6], [5, 6], [5, 6],
-        [5, 6, 7], [5, 6, 7], [6, 7], [6, 7],
-        [6, 7, 8], [7, 8], [7, 8],
-        [7, 8], [7, 8], [8], [8]
-      ];
-
-      for (let level = 1; level <= 15; level++) {
-        const allowedGrades = grade === 'mixed'
-          ? mixedPools[level - 1]
-          : [parseInt(grade, 10)];
-
-        const staticPool = QUESTION_BANK.filter(q => allowedGrades.includes(q.grade) && q.diff === level);
-        const unseenStatic = staticPool.filter(q => !state.seenIds.has(q.id) && !state.lastGameIds.has(q.id) && !usedInThisGame.has(q.id));
-
-        let picked = null;
-        // Alternate / mix unseen static questions with fresh dynamic problems so every game is unique
-        if (unseenStatic.length > 0 && Math.random() < 0.45) {
-          picked = shuffleArray(unseenStatic)[0];
-        } else {
-          picked = generateDynamicQuestion(allowedGrades, level, usedInThisGame);
-        }
-
-        if (!picked) {
-          picked = pickCandidate(staticPool, usedInThisGame);
-        }
-
-        if (picked) {
-          usedInThisGame.add(picked.id);
-          chosen.push(shuffleQuestionOptions(picked));
-        }
-      }
-
-      // Keep seenIds bounded so localStorage stays compact
-      if (state.seenIds.size > 350) {
-        state.seenIds.clear();
-      }
-      state.lastGameIds = new Set(usedInThisGame);
-      usedInThisGame.forEach(id => state.seenIds.add(id));
-      saveSeenIds();
-
-      return chosen;
-    }
-
-    function updateSwapUI(showNotice) {
-      const badge = document.getElementById('swap-count-badge');
-      const notice = document.getElementById('swap-notice');
-      const noticeText = document.getElementById('swap-notice-text');
-
-      if (state.swapCount > 0) {
-        badge.textContent = String(state.swapCount);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      if (showNotice) {
-        notice.classList.remove('hidden');
-        if (state.swapCount >= 3) {
-          noticeText.textContent = `Zamenjeno drugom oblašću (ukupno zamena: ${state.swapCount}). Koristi samo za neobrađeno gradivo, bez zloupotrebe!`;
-        } else {
-          noticeText.textContent = `Zamenjeno drugom oblašću (zamena br. ${state.swapCount}) — koristi samo ako ovo gradivo još niste radili.`;
-        }
-      } else {
-        notice.classList.add('hidden');
-      }
-    }
-
-    function replaceCurrentQuestion() {
-      if (state.phase === 'locking' || state.phase === 'revealed') return;
-      const currentQ = state.questions[state.currentIndex];
-      const level = state.currentIndex + 1;
-      const usedIds = new Set(state.questions.map(q => q.id));
-
-      const mixedPools = [
-        [5, 6], [5, 6], [5, 6], [5, 6],
-        [5, 6, 7], [5, 6, 7], [6, 7], [6, 7],
-        [6, 7, 8], [7, 8], [7, 8],
-        [7, 8], [7, 8], [8], [8]
-      ];
-      const allowedGrades = state.selectedGrade === 'mixed'
-        ? mixedPools[level - 1]
-        : [parseInt(state.selectedGrade, 10)];
-
-      let replacement = null;
-
-      // 1. Try dynamic generators at exact level with a different topic
-      const shuffledGrades = shuffleArray(allowedGrades);
-      for (const g of shuffledGrades) {
-        const entry = DYNAMIC_GENERATORS[g] && DYNAMIC_GENERATORS[g][level];
-        if (!entry) continue;
-        const gens = shuffleArray(Array.isArray(entry) ? entry : [entry]);
-        for (const gen of gens) {
-          for (let attempt = 0; attempt < 10; attempt++) {
-            const cand = gen();
-            if (!usedIds.has(cand.id) && cand.topic !== currentQ.topic) {
-              replacement = cand;
-              break;
-            }
-          }
-          if (replacement) break;
-        }
-        if (replacement) break;
-      }
-
-      // 2. Try static questions at exact level with a different topic
-      if (!replacement) {
-        const staticDiffTopic = QUESTION_BANK.filter(
-          q => allowedGrades.includes(q.grade) && q.diff === level && q.topic !== currentQ.topic && !usedIds.has(q.id)
-        );
-        if (staticDiffTopic.length > 0) {
-          replacement = shuffleArray(staticDiffTopic)[0];
-        }
-      }
-
-      // 3. Fallback: adjacent difficulty (+-1) with a different topic
-      if (!replacement) {
-        const nearbyDiffTopic = QUESTION_BANK.filter(
-          q => allowedGrades.includes(q.grade) && Math.abs(q.diff - level) <= 1 && q.topic !== currentQ.topic && !usedIds.has(q.id)
-        );
-        if (nearbyDiffTopic.length > 0) {
-          replacement = shuffleArray(nearbyDiffTopic)[0];
-        }
-      }
-
-      // 4. Last resort: generate a different question even if same topic
-      if (!replacement) {
-        replacement = generateDynamicQuestion(allowedGrades, level, usedIds);
-      }
-
-      if (!replacement) return;
-
-      const prepared = shuffleQuestionOptions(replacement);
-      state.questions[state.currentIndex] = prepared;
-      state.seenIds.add(prepared.id);
-      state.lastGameIds.add(prepared.id);
-      saveSeenIds();
-
-      state.swapCount += 1;
-      SoundFX.lifeline();
-      renderQuestion();
-      updateSwapUI(true);
-      lucide.createIcons();
-    }
-
-    function getGuaranteedPrize(answeredCount) {
-      if (answeredCount >= 10) return PRIZES[9]; // 320.000 RSD
-      if (answeredCount >= 5) return PRIZES[4];  // 10.000 RSD
-      return 0;
-    }
-
-    function getCurrentWonPrize() {
-      return state.currentIndex > 0 ? PRIZES[state.currentIndex - 1] : 0;
-    }
-
-    function getTimeForLevel(idx) {
-      const times = [30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 90, 100, 110, 120, 150];
-      return times[idx] || 90;
-    }
-
-    /* ============================================================
-       4. UI RENDERING
-       ============================================================ */
-    function switchScreen(name) {
-      state.screen = name;
-      document.getElementById('screen-start').classList.toggle('hidden', name !== 'start');
-      document.getElementById('screen-game').classList.toggle('hidden', name !== 'game');
-      document.getElementById('screen-end').classList.toggle('hidden', name !== 'end');
-
-      const showGameControls = name === 'game';
-      document.getElementById('btn-scratchpad').classList.toggle('hidden', !showGameControls);
-      document.getElementById('btn-scratchpad').classList.toggle('flex', showGameControls);
-      document.getElementById('btn-ladder-mobile').classList.toggle('hidden', !showGameControls);
-      document.getElementById('btn-ladder-mobile').classList.toggle('flex', showGameControls);
-      const portalLink = document.getElementById('link-portal');
-      if (portalLink) {
-        portalLink.classList.toggle('hidden', showGameControls);
-        portalLink.classList.toggle('sm:inline-flex', showGameControls);
-        portalLink.classList.toggle('inline-flex', !showGameControls);
-      }
-    }
-
-    function renderLadder(containerEl) {
-      containerEl.innerHTML = '';
-      for (let i = PRIZES.length - 1; i >= 0; i--) {
-        const isCurrent = i === state.currentIndex;
-        const isPassed = i < state.currentIndex;
-        const isSafe = SAFE_LEVELS.has(i);
-
-        const row = document.createElement('div');
-        row.className = 'ladder-row flex items-center justify-between px-3 py-1 rounded-lg ' +
-          (isCurrent ? 'active' : isPassed ? 'passed' : isSafe ? 'safe font-bold' : 'text-amber-300/80');
-
-        const left = document.createElement('span');
-        left.className = 'flex items-center gap-2';
-        left.innerHTML = `<span class="w-5 text-right text-xs opacity-80">${i + 1}</span>` +
-          (isSafe ? '<span class="w-1.5 h-1.5 rounded-full bg-current"></span>' : '<span class="w-1.5"></span>');
-
-        const right = document.createElement('span');
-        right.className = 'font-mono text-xs sm:text-sm';
-        right.textContent = formatPrize(PRIZES[i], true);
-
-        row.appendChild(left);
-        row.appendChild(right);
-        containerEl.appendChild(row);
-      }
-    }
-
-    function updateLifelineButtons() {
-      document.querySelectorAll('[data-lifeline]').forEach(btn => {
-        const key = btn.getAttribute('data-lifeline');
-        const used = state.lifelines[key];
-        btn.disabled = used || state.phase === 'locking' || state.phase === 'revealed';
-        btn.classList.toggle('used', used);
-      });
-    }
-
-    function stopTimer() {
-      if (state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
-      }
-    }
-
-    function startTimer() {
-      stopTimer();
-      const wrap = document.getElementById('timer-wrap');
-      const text = document.getElementById('timer-text');
-      if (!state.timerEnabled) {
-        wrap.classList.add('hidden');
-        return;
-      }
-      wrap.classList.remove('hidden');
-      state.timeLeft = getTimeForLevel(state.currentIndex);
-      updateTimerDisplay();
-
-      state.timerId = setInterval(() => {
-        state.timeLeft -= 1;
-        updateTimerDisplay();
-        if (state.timeLeft <= 0) {
-          stopTimer();
-          handleTimeout();
-        }
-      }, 1000);
-    }
-
-    function updateTimerDisplay() {
-      const text = document.getElementById('timer-text');
-      const wrap = document.getElementById('timer-wrap');
-      text.textContent = state.timeLeft + 's';
-      if (state.timeLeft <= 10) {
-        text.classList.add('text-rose-400');
-        text.classList.remove('text-white');
-        wrap.classList.add('border-rose-500/80');
-        wrap.classList.remove('border-sky-400/40');
-      } else {
-        text.classList.remove('text-rose-400');
-        text.classList.add('text-white');
-        wrap.classList.remove('border-rose-500/80');
-        wrap.classList.add('border-sky-400/40');
-      }
-    }
-
-    function renderQuestion() {
-      const q = state.questions[state.currentIndex];
-      state.selectedOption = null;
-      state.phase = 'answering';
-      state.eliminated = new Set();
-
-      document.getElementById('q-badge').textContent = `Pitanje ${state.currentIndex + 1} / ${state.questions.length}`;
-      document.getElementById('q-topic').textContent = `${q.grade}. razred • ${q.topic}`;
-      document.getElementById('q-prize-text').textContent = formatPrize(PRIZES[state.currentIndex]);
-      document.getElementById('mobile-prize-badge').textContent = formatPrize(PRIZES[state.currentIndex], true);
-      document.getElementById('question-text').textContent = q.question;
-
-      const optBtns = document.querySelectorAll('#options-grid .mil-option');
-      optBtns.forEach((btn, idx) => {
-        btn.disabled = false;
-        btn.className = 'mil-option px-5 py-4 text-left flex items-center gap-3.5';
-        btn.querySelector('.opt-text').textContent = q.options[idx];
-      });
-
-      document.getElementById('confirm-bar').classList.add('hidden');
-      document.getElementById('feedback-bar').classList.add('hidden');
-      document.getElementById('btn-walk-away').disabled = false;
-      document.getElementById('btn-swap-question').disabled = false;
-      document.getElementById('swap-notice').classList.add('hidden');
-
-      renderLadder(document.getElementById('ladder-desktop'));
-      updateLifelineButtons();
-      startTimer();
-    }
-
-    /* ============================================================
-       5. GAMEPLAY ACTIONS
-       ============================================================ */
-    function startGame() {
-      state.timerEnabled = document.getElementById('toggle-timer').checked;
-      state.explainEnabled = document.getElementById('toggle-explain').checked;
-      state.questions = buildQuestionSet(state.selectedGrade);
-      state.currentIndex = 0;
-      state.swapCount = 0;
-      state.lifelines = { '5050': false, audience: false, phone: false };
-      document.getElementById('scratchpad-input').value = '';
-      updateSwapUI(false);
-
-      switchScreen('game');
-      renderQuestion();
-      SoundFX.select();
-    }
-
-    function selectOption(index) {
-      if (state.phase !== 'answering' && state.phase !== 'confirming') return;
-      if (state.eliminated.has(index)) return;
-
-      // Clicking the already selected option locks it in
-      if (state.phase === 'confirming' && state.selectedOption === index) {
-        lockAnswer();
-        return;
-      }
-
-      state.selectedOption = index;
-      state.phase = 'confirming';
-      SoundFX.select();
-
-      document.querySelectorAll('#options-grid .mil-option').forEach((btn, idx) => {
-        btn.classList.toggle('state-selected', idx === index);
-      });
-
-      document.getElementById('selected-letter-label').textContent = LETTERS[index];
-      document.getElementById('confirm-bar').classList.remove('hidden');
-    }
-
-    function cancelSelection() {
-      if (state.phase !== 'confirming') return;
-      state.selectedOption = null;
-      state.phase = 'answering';
-      document.querySelectorAll('#options-grid .mil-option').forEach(btn => {
-        btn.classList.remove('state-selected');
-      });
-      document.getElementById('confirm-bar').classList.add('hidden');
-    }
-
-    function lockAnswer() {
-      if (state.phase !== 'confirming' || state.selectedOption === null) return;
-      stopTimer();
-      state.phase = 'locking';
-      updateLifelineButtons();
-      document.getElementById('confirm-bar').classList.add('hidden');
-      document.getElementById('btn-walk-away').disabled = true;
-      document.getElementById('btn-swap-question').disabled = true;
-
-      const optBtns = document.querySelectorAll('#options-grid .mil-option');
-      optBtns.forEach(btn => { btn.disabled = true; });
-      optBtns[state.selectedOption].classList.remove('state-selected');
-      optBtns[state.selectedOption].classList.add('state-locked');
-      SoundFX.lock();
-
-      setTimeout(() => {
-        revealAnswer(state.selectedOption);
-      }, 900);
-    }
-
-    function handleTimeout() {
-      if (state.phase === 'locking' || state.phase === 'revealed') return;
-      state.phase = 'revealed';
-      updateLifelineButtons();
-      document.getElementById('confirm-bar').classList.add('hidden');
-      document.getElementById('btn-walk-away').disabled = true;
-      document.getElementById('btn-swap-question').disabled = true;
-      document.querySelectorAll('#options-grid .mil-option').forEach(btn => { btn.disabled = true; });
-      revealAnswer(-1);
-    }
-
-    function revealAnswer(chosenIdx) {
-      const q = state.questions[state.currentIndex];
-      const optBtns = document.querySelectorAll('#options-grid .mil-option');
-      state.phase = 'revealed';
-
-      if (chosenIdx >= 0) {
-        optBtns[chosenIdx].classList.remove('state-locked');
-      }
-
-      const isCorrect = chosenIdx === q.correct;
-      optBtns[q.correct].classList.add('state-correct');
-
-      const fbBar = document.getElementById('feedback-bar');
-      const fbIcon = document.getElementById('feedback-icon');
-      const fbTitle = document.getElementById('feedback-title');
-      const fbSub = document.getElementById('feedback-sub');
-      const nextBtn = document.getElementById('btn-next-step');
-      const nextLabel = document.getElementById('btn-next-label');
-      const expBox = document.getElementById('explanation-box');
-      const expText = document.getElementById('explanation-text');
-
-      if (isCorrect) {
-        SoundFX.correct();
-        const wonAmount = PRIZES[state.currentIndex];
-        saveBestScore(wonAmount);
-
-        fbIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-400/50';
-        fbIcon.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
-        fbTitle.className = 'font-extrabold text-base sm:text-lg text-emerald-400';
-        fbTitle.textContent = state.currentIndex === state.questions.length - 1
-          ? 'NEVEROVATNO! Postao si matematički milioner!'
-          : 'Tačan odgovor!';
-        fbSub.textContent = `Osvojeno: ${formatPrize(wonAmount)}` +
-          (SAFE_LEVELS.has(state.currentIndex) ? ' (Zagarantovana suma!)' : '');
-
-        nextLabel.textContent = state.currentIndex === state.questions.length - 1
-          ? 'Prikaži nagradu'
-          : 'Sledeće pitanje';
-        nextBtn.dataset.action = state.currentIndex === state.questions.length - 1 ? 'win' : 'next';
-      } else {
-        SoundFX.wrong();
-        if (chosenIdx >= 0) {
-          optBtns[chosenIdx].classList.add('state-wrong');
-        }
-        const safePrize = getGuaranteedPrize(state.currentIndex);
-        saveBestScore(safePrize);
-
-        fbIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-rose-500/20 text-rose-400 border border-rose-400/50';
-        fbIcon.innerHTML = '<i data-lucide="x" class="w-5 h-5"></i>';
-        fbTitle.className = 'font-extrabold text-base sm:text-lg text-rose-400';
-        fbTitle.textContent = chosenIdx === -1 ? 'Vreme je isteklo!' : 'Netačan odgovor!';
-        fbSub.textContent = `Tačan odgovor je ${LETTERS[q.correct]}: ${q.options[q.correct]}. Osvajaš zagarantovanu sumu: ${formatPrize(safePrize)}.`;
-
-        nextLabel.textContent = 'Prikaži rezultat';
-        nextBtn.dataset.action = 'lose';
-      }
-
-      if (state.explainEnabled) {
-        expText.textContent = q.explanation;
-        expBox.classList.remove('hidden');
-      } else {
-        expBox.classList.add('hidden');
-      }
-
-      fbBar.classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function finishGame(outcome, prize, correctCount) {
-      stopTimer();
-      saveBestScore(prize);
-      switchScreen('end');
-
-      const iconWrap = document.getElementById('end-icon-wrap');
-      const kicker = document.getElementById('end-kicker');
-      const title = document.getElementById('end-title');
-      const msg = document.getElementById('end-message');
-
-      if (outcome === 'win') {
-        SoundFX.victory();
-        iconWrap.className = 'w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2 border-amber-400 bg-amber-500/20 text-amber-300';
-        iconWrap.innerHTML = '<i data-lucide="crown" class="w-10 h-10"></i>';
-        kicker.textContent = 'ČESTITAMO!';
-        title.textContent = 'Matematički milioner!';
-        msg.textContent = 'Rešio si svih 15 zadataka bez greške i osvojio glavnu nagradu.';
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-        }
-      } else if (outcome === 'walk') {
-        iconWrap.className = 'w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2 border-sky-400 bg-sky-500/20 text-sky-300';
-        iconWrap.innerHTML = '<i data-lucide="briefcase" class="w-10 h-10"></i>';
-        kicker.textContent = 'MUDRA ODLUKA';
-        title.textContent = 'Odustao si na vreme!';
-        msg.textContent = 'Sigurno nosiš kući do sada osvojenu sumu.';
-      } else {
-        iconWrap.className = 'w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2 border-rose-400 bg-rose-500/20 text-rose-300';
-        iconWrap.innerHTML = '<i data-lucide="sparkles" class="w-10 h-10"></i>';
-        kicker.textContent = 'KRAJ IGRE';
-        title.textContent = prize > 0 ? 'Dobar pokušaj!' : 'Više sreće sledeći put!';
-        msg.textContent = prize > 0
-          ? 'Zagarantovana suma je tvoja. Probaj ponovo i obori sopstveni rekord!'
-          : 'Svaki rešen zadatak je odlična vežba. Pokušaj ponovo!';
-      }
-
-      document.getElementById('end-prize').textContent = formatPrize(prize);
-      document.getElementById('stat-correct').textContent = `${correctCount} / ${state.questions.length}`;
-      const usedCount = Object.values(state.lifelines).filter(Boolean).length;
-      document.getElementById('stat-lifelines').textContent = `${usedCount} / 3`;
-      document.getElementById('stat-swaps').textContent = String(state.swapCount);
-      document.getElementById('stat-best').textContent = formatPrize(state.bestScore);
-      lucide.createIcons();
-    }
-
-    /* ============================================================
-       6. LIFELINES & MODALS
-       ============================================================ */
-    function openModal(titleHtml, bodyHtml, footerButtons = []) {
-      document.getElementById('modal-title').innerHTML = titleHtml;
-      document.getElementById('modal-body').innerHTML = bodyHtml;
-      const footer = document.getElementById('modal-footer');
-      footer.innerHTML = '';
-
-      if (footerButtons.length === 0) {
-        const okBtn = document.createElement('button');
-        okBtn.type = 'button';
-        okBtn.className = 'px-5 py-2 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300 transition';
-        okBtn.textContent = 'Razumem';
-        okBtn.addEventListener('click', closeModal);
-        footer.appendChild(okBtn);
-      } else {
-        footerButtons.forEach(cfg => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = cfg.cls;
-          btn.textContent = cfg.label;
-          btn.addEventListener('click', () => {
-            closeModal();
-            if (cfg.onClick) cfg.onClick();
-          });
-          footer.appendChild(btn);
-        });
-      }
-
-      document.getElementById('modal-overlay').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeModal() {
-      document.getElementById('modal-overlay').classList.add('hidden');
-    }
-
-    function useLifeline(type) {
-      if (state.lifelines[type] || state.phase === 'locking' || state.phase === 'revealed') return;
-      const q = state.questions[state.currentIndex];
-      state.lifelines[type] = true;
-      SoundFX.lifeline();
-      updateLifelineButtons();
-
-      if (type === '5050') {
-        const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correct);
-        // Shuffle and pick 2 to eliminate
-        wrongIndices.sort(() => Math.random() - 0.5);
-        const toEliminate = wrongIndices.slice(0, 2);
-        toEliminate.forEach(i => state.eliminated.add(i));
-
-        if (state.selectedOption !== null && state.eliminated.has(state.selectedOption)) {
-          cancelSelection();
-        }
-        const optBtns = document.querySelectorAll('#options-grid .mil-option');
-        toEliminate.forEach(i => {
-          optBtns[i].classList.add('state-eliminated');
-          optBtns[i].disabled = true;
-        });
-        return;
-      }
-
-      if (type === 'audience') {
-        // Compute realistic audience percentages respecting 50:50
-        const active = [0, 1, 2, 3].filter(i => !state.eliminated.has(i));
-        const baseCorrect = state.currentIndex < 5 ? 74 : state.currentIndex < 10 ? 58 : 46;
-        const pct = [0, 0, 0, 0];
-        const correctShare = Math.min(88, Math.max(38, baseCorrect + Math.floor(Math.random() * 14 - 6)));
-        pct[q.correct] = correctShare;
-
-        let remaining = 100 - correctShare;
-        const others = active.filter(i => i !== q.correct);
-        others.forEach((idx, pos) => {
-          if (pos === others.length - 1) {
-            pct[idx] = remaining;
-          } else {
-            const share = Math.floor(Math.random() * (remaining + 1));
-            pct[idx] = share;
-            remaining -= share;
-          }
-        });
-
-        const barsHtml = [0, 1, 2, 3].map(i => `
-          <div class="space-y-1 ${state.eliminated.has(i) ? 'opacity-30' : ''}">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-amber-300">${LETTERS[i]}: <span class="text-slate-200 font-normal">${q.options[i]}</span></span>
-              <span class="font-mono text-sky-300">${pct[i]}%</span>
-            </div>
-            <div class="h-3 w-full rounded-full bg-slate-900 overflow-hidden border border-blue-500/25">
-              <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-amber-400" style="width:${pct[i]}%"></div>
-            </div>
-          </div>
-        `).join('');
-
-        openModal(
-          '<i data-lucide="users" class="w-5 h-5"></i> Pomoć publike',
-          `<p class="text-xs text-slate-400 mb-3">Publika u studiju je glasala:</p><div class="space-y-3">${barsHtml}</div>`
-        );
-        return;
-      }
-
-      if (type === 'phone') {
-        const friends = [
-          { name: 'Profesor Marko', role: 'nastavnik matematike' },
-          { name: 'Ana Petrović', role: 'pobednica opštinskog takmičenja' },
-          { name: 'Koleginica Jelena', role: 'ljubitelj geometrije' }
-        ];
-        const friend = friends[state.currentIndex % friends.length];
-        const confidence = state.currentIndex < 6 ? '95%' : state.currentIndex < 11 ? '80%' : '70%';
-
-        openModal(
-          '<i data-lucide="phone-call" class="w-5 h-5"></i> Pozovi prijatelja',
-          `<div class="space-y-3">
-            <div class="flex items-center gap-3 p-3 rounded-xl bg-blue-950/70 border border-sky-400/30">
-              <div class="w-10 h-10 rounded-full bg-amber-400/20 border border-amber-400/50 flex items-center justify-center font-black text-amber-300">
-                ${friend.name[0]}
-              </div>
-              <div>
-                <div class="font-bold text-white">${friend.name}</div>
-                <div class="text-xs text-sky-300">${friend.role}</div>
-              </div>
-            </div>
-            <p class="p-3.5 rounded-xl bg-slate-950/80 border border-blue-500/25 italic text-slate-100 leading-relaxed">
-              „Zdravo! Evo saveta: ${q.hint} Mislim da je tačan odgovor <strong class="text-amber-300 not-italic">${LETTERS[q.correct]} (${q.options[q.correct]})</strong> — siguran sam oko ${confidence}.“
-            </p>
-          </div>`
-        );
-      }
-    }
-
-    /* ============================================================
-       7. EVENT LISTENERS & INITIALIZATION
-       ============================================================ */
-    function init() {
-      loadBestScore();
-      loadSeenIds();
-
-      // Grade selector
-      document.querySelectorAll('.grade-card').forEach(card => {
-        card.addEventListener('click', () => {
-          state.selectedGrade = card.getAttribute('data-grade');
-          document.querySelectorAll('.grade-card').forEach(c => {
-            const active = c === card;
-            c.classList.toggle('border-amber-400', active);
-            c.classList.toggle('bg-amber-500/15', active);
-            c.classList.toggle('border-blue-500/35', !active);
-            c.classList.toggle('bg-blue-950/60', !active);
-            c.querySelector('div').classList.toggle('text-amber-300', active);
-            c.querySelector('div').classList.toggle('text-white', !active);
-          });
-          SoundFX.select();
-        });
-      });
-
-      document.getElementById('btn-start-game').addEventListener('click', startGame);
-      document.getElementById('btn-play-again').addEventListener('click', startGame);
-      document.getElementById('btn-back-menu').addEventListener('click', () => {
-        stopTimer();
-        switchScreen('start');
-      });
-      document.getElementById('btn-home').addEventListener('click', () => {
-        if (state.screen === 'game' && state.currentIndex > 0) {
-          openModal(
-            '<i data-lucide="alert-triangle" class="w-5 h-5"></i> Povratak na početak?',
-            '<p>Trenutna partija će biti prekinuta. Želiš li da se vratiš na početni ekran?</p>',
-            [
-              { label: 'Nastavi igru', cls: 'px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700' },
-              { label: 'Na početak', cls: 'px-5 py-2 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300', onClick: () => { stopTimer(); switchScreen('start'); } }
-            ]
-          );
-        } else {
-          stopTimer();
-          switchScreen('start');
-        }
-      });
-
-      // Options
-      document.querySelectorAll('#options-grid .mil-option').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectOption(parseInt(btn.getAttribute('data-index'), 10));
-        });
-      });
-
-      document.getElementById('btn-change-answer').addEventListener('click', cancelSelection);
-      document.getElementById('btn-lock-answer').addEventListener('click', lockAnswer);
-
-      document.getElementById('btn-next-step').addEventListener('click', () => {
-        const action = document.getElementById('btn-next-step').dataset.action;
-        if (action === 'next') {
-          state.currentIndex += 1;
-          renderQuestion();
-        } else if (action === 'win') {
-          finishGame('win', PRIZES[PRIZES.length - 1], state.questions.length);
-        } else {
-          finishGame('lose', getGuaranteedPrize(state.currentIndex), state.currentIndex);
-        }
-      });
-
-      // Lifelines
-      document.querySelectorAll('[data-lifeline]').forEach(btn => {
-        btn.addEventListener('click', () => useLifeline(btn.getAttribute('data-lifeline')));
-      });
-
-      // Swap question
-      document.getElementById('btn-swap-question').addEventListener('click', replaceCurrentQuestion);
-
-      // Walk away
-      document.getElementById('btn-walk-away').addEventListener('click', () => {
-        if (state.phase === 'locking' || state.phase === 'revealed') return;
-        const currentWon = getCurrentWonPrize();
-        openModal(
-          '<i data-lucide="briefcase" class="w-5 h-5"></i> Odustajanje',
-          `<p>Da li si siguran da želiš da odustaneš i zadržiš do sada osvojenu sumu od <strong class="text-amber-300">${formatPrize(currentWon)}</strong>?</p>`,
-          [
-            { label: 'Nastavi igru', cls: 'px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700' },
-            { label: 'Odustajem', cls: 'px-5 py-2 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300', onClick: () => finishGame('walk', currentWon, state.currentIndex) }
-          ]
-        );
-      });
-
-      // Mobile ladder modal
-      document.getElementById('btn-ladder-mobile').addEventListener('click', () => {
-        openModal(
-          '<i data-lucide="trophy" class="w-5 h-5"></i> Novčana lestvica',
-          '<div id="ladder-modal-list" class="flex flex-col gap-0.5 text-sm max-h-[60vh] overflow-y-auto custom-scroll pr-1"></div>'
-        );
-        renderLadder(document.getElementById('ladder-modal-list'));
-      });
-
-      // Scratchpad modal
-      const scratchOverlay = document.getElementById('scratchpad-overlay');
-      document.getElementById('btn-scratchpad').addEventListener('click', () => {
-        scratchOverlay.classList.remove('hidden');
-        document.getElementById('scratchpad-input').focus();
-      });
-      document.getElementById('btn-close-scratchpad').addEventListener('click', () => scratchOverlay.classList.add('hidden'));
-      document.getElementById('btn-done-scratchpad').addEventListener('click', () => scratchOverlay.classList.add('hidden'));
-      document.getElementById('btn-clear-scratchpad').addEventListener('click', () => {
-        document.getElementById('scratchpad-input').value = '';
-      });
-
-      // Close generic modal
-      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-      document.getElementById('modal-overlay').addEventListener('click', (e) => {
-        if (e.target.id === 'modal-overlay') closeModal();
-      });
-
-      // Mute toggle
-      const muteBtn = document.getElementById('btn-mute');
-      function updateMuteIcon() {
-        const icon = document.getElementById('icon-sound');
-        icon.setAttribute('data-lucide', SoundFX.isMuted() ? 'volume-x' : 'volume-2');
-        lucide.createIcons();
-      }
-      muteBtn.addEventListener('click', () => {
-        SoundFX.toggleMute();
-        updateMuteIcon();
-      });
-
-      // Keyboard shortcuts
-      document.addEventListener('keydown', (e) => {
-        if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
-        const key = e.key.toLowerCase();
-        if (key === 'm') {
-          SoundFX.toggleMute();
-          updateMuteIcon();
-          return;
-        }
-        if (state.screen !== 'game') return;
-        if (!document.getElementById('modal-overlay').classList.contains('hidden')) {
-          if (key === 'escape') closeModal();
-          return;
-        }
-        const map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
-        if (key in map && (state.phase === 'answering' || state.phase === 'confirming')) {
-          selectOption(map[key]);
-        } else if (key === 'enter') {
-          if (state.phase === 'confirming') lockAnswer();
-          else if (state.phase === 'revealed') document.getElementById('btn-next-step').click();
-        }
-      });
-
-      lucide.createIcons();
-    }
-
-    window.addEventListener('load', init);
-  </script>
 </body>
 </html>
