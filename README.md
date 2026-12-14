@@ -11,7 +11,7 @@
   - **Klasični Milioner:** 15 pitanja od `1.000` do `5.000.000` Matematičkih dinara, zagarantovane sume (`10.000` i `320.000`), 3 klasične pomoći (`50:50`, *Pomoć publike*, *Pozovi prijatelja*) i opcija odustajanja.
   - **Trening režim (bez ispadanja):** prolazi svih 15 zadataka sa postupcima i završnom analizom po oblastima.
 - **5 razrednih profila:** Mešovito (`5–8. razred`) ili pojedinačno za `5.`, `6.`, `7.` i `8.` razred, sa odvojenim rekordima u `localStorage`.
-- **Bogata i automatski proverena baza:** `151` statički zadatak + `68` dinamičkih generatora (svih `15` nivoa za svaki razred).
+- **Bogata i automatski proverena baza:** `240` statičkih zadataka (po `60` za svaki razred, `4` po nivou 1–15) + `120` dinamičkih generatora (najmanje `2` različite oblasti na svakom nivou težine, uključujući zadatke u stilu male mature).
 - **Matematička tipografija i SVG skice:** pravi složeni razlomci (`.math-fraction`) i tematski SVG geometrijski dijagrami za trouglove, krugove, uglove, trapeze i geometrijska tela.
 - **Tamna (Studio) i Svetla (Učionička) tema:** visok kontrast prilagođen i radu u učionici i vežbanju kod kuće.
 - **Dvodelni Pomoćni papir:** tabla za crtanje prstom/mišem (`<canvas>`) sa bojama i gumicom + tekstualne beleške.

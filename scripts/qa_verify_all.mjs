@@ -40,6 +40,7 @@ check('JS sintaksa svih modula i sw.js', () => {
     'assets/js/diagrams.js',
     'assets/js/questions-static.js',
     'assets/js/questions-dynamic.js',
+    'assets/js/questions-dynamic-extra.js',
     'assets/js/sound.js',
     'assets/js/scratchpad.js',
     'assets/js/game.js'
@@ -80,20 +81,23 @@ for (const mod of [
   'assets/js/math-format.js',
   'assets/js/diagrams.js',
   'assets/js/questions-static.js',
-  'assets/js/questions-dynamic.js'
+  'assets/js/questions-dynamic.js',
+  'assets/js/questions-dynamic-extra.js'
 ]) {
   vm.runInNewContext(read(mod), sandbox, { filename: mod });
 }
 
 // 4. Static QUESTION_BANK validation
-check('Statička baza zadataka (151 zadatak, pokrivenost 5–8. razred × 15 nivoa)', () => {
+check('Statička baza zadataka (240 zadataka = 60 po razredu, tačno 4 po nivou 1–15)', () => {
   const bank = sandbox.QUESTION_BANK;
-  assert.equal(bank.length, 151, `Očekivano 151 zadatak, dobijeno ${bank.length}`);
+  assert.equal(bank.length, 240, `Očekivano 240 zadataka, dobijeno ${bank.length}`);
   const ids = new Set();
   for (const g of [5, 6, 7, 8]) {
     for (let d = 1; d <= 15; d++) {
-      const count = bank.filter(q => q.grade === g && q.diff === d).length;
-      assert.ok(count >= 2, `Razred ${g}, nivo ${d} ima samo ${count} statičkih zadataka`);
+      const slice = bank.filter(q => q.grade === g && q.diff === d);
+      assert.equal(slice.length, 4, `Razred ${g}, nivo ${d} ima ${slice.length} statičkih zadataka (očekivano 4)`);
+      const distinctTopics = new Set(slice.map(q => q.topic));
+      assert.ok(distinctTopics.size >= 2, `Razred ${g}, nivo ${d} ima premalo različitih oblasti`);
     }
   }
   for (const q of bank) {
@@ -107,7 +111,7 @@ check('Statička baza zadataka (151 zadatak, pokrivenost 5–8. razred × 15 niv
 });
 
 // 5. Dynamic generators 1000x stress test
-check('Dinamički generatori (68 generatora × 1.000 pokretanja = 68.000 zadataka)', () => {
+check('Dinamički generatori (120 generatora = 2 različite teme po nivou × 1.000 = 120.000 zadataka)', () => {
   const dyn = sandbox.DYNAMIC_GENERATORS;
   let totalGens = 0;
   for (const g of [5, 6, 7, 8]) {
@@ -115,6 +119,9 @@ check('Dinamički generatori (68 generatora × 1.000 pokretanja = 68.000 zadatak
       const entry = dyn[g] && dyn[g][lvl];
       assert.ok(entry, `Nedostaje dinamički generator za G${g} D${lvl}`);
       const gens = Array.isArray(entry) ? entry : [entry];
+      assert.ok(gens.length >= 2, `G${g} D${lvl} ima samo ${gens.length} generator (očekivano >= 2)`);
+      const levelTopics = new Set(gens.map(fn => fn().topic));
+      assert.ok(levelTopics.size >= 2, `G${g} D${lvl} nema bar 2 različite oblasti u generatorima`);
       for (const gen of gens) {
         totalGens++;
         for (let t = 0; t < 1000; t++) {
@@ -143,7 +150,7 @@ check('Dinamički generatori (68 generatora × 1.000 pokretanja = 68.000 zadatak
       }
     }
   }
-  assert.equal(totalGens, 68, `Očekivano 68 dinamičkih generatora, dobijeno ${totalGens}`);
+  assert.equal(totalGens, 120, `Očekivano 120 dinamičkih generatora, dobijeno ${totalGens}`);
 });
 
 // 6. MathFormat unit tests

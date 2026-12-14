@@ -77,6 +77,41 @@
       };
     }
 
+    // 4b. Tangenta kružnice
+    if (combo.includes('tangent')) {
+      return {
+        caption: 'Skica: tangenta kružnice je normalna na poluprečnik (r ⊥ t)',
+        svg: svgShell(`
+          <circle cx="96" cy="80" r="46" fill="var(--svg-fill)" stroke="var(--svg-stroke)" stroke-width="2.3"/>
+          <circle cx="96" cy="80" r="3" fill="var(--svg-text)"/>
+          <line x1="96" y1="80" x2="119" y2="40" stroke="var(--svg-accent)" stroke-width="2.2"/>
+          <line x1="119" y1="40" x2="226" y2="102" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+          <line x1="96" y1="80" x2="226" y2="102" stroke="var(--svg-muted)" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <circle cx="226" cy="102" r="3.2" fill="var(--svg-accent)"/>
+          <text x="86" y="84" text-anchor="end" font-size="12" font-weight="800" fill="var(--svg-muted)">O</text>
+          <text x="100" y="57" text-anchor="end" font-size="12" font-weight="800" fill="var(--svg-accent)">r</text>
+          <text x="180" y="64" font-size="12" font-weight="800" fill="var(--svg-text)">t</text>
+          <text x="234" y="106" font-size="12" font-weight="800" fill="var(--svg-accent)">M</text>
+        `, 'Skica tangente i poluprečnika kružnice')
+      };
+    }
+
+    // 4c. Uglovi na paralelnim pravama sa transverzalom
+    if (combo.includes('transverzal')) {
+      return {
+        caption: 'Skica: paralelne prave p ∥ q presečene transverzalom',
+        svg: svgShell(`
+          <line x1="36" y1="50" x2="244" y2="50" stroke="var(--svg-stroke)" stroke-width="2.4"/>
+          <line x1="36" y1="112" x2="244" y2="112" stroke="var(--svg-stroke)" stroke-width="2.4"/>
+          <line x1="96" y1="142" x2="188" y2="16" stroke="var(--svg-accent)" stroke-width="2.4"/>
+          <text x="248" y="54" font-size="12" font-weight="800" fill="var(--svg-muted)">p</text>
+          <text x="248" y="116" font-size="12" font-weight="800" fill="var(--svg-muted)">q</text>
+          <text x="176" y="42" font-size="13" font-weight="800" fill="var(--svg-text)">α</text>
+          <text x="140" y="42" font-size="13" font-weight="800" fill="var(--svg-accent)">β</text>
+        `, 'Skica paralelnih prava sa transverzalom')
+      };
+    }
+
     // 5. Kupa
     if (combo.includes('kupa') || combo.includes('kupe')) {
       return {
